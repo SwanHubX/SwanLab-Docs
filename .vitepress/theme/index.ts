@@ -180,8 +180,22 @@ export default {
       });
     };
 
+    // markdown-it-mathjax3 经 juice 序列化后把 SVG 的 viewBox 属性名小写成
+    // viewbox；整页加载时浏览器会纠正，但站内跳转和 dev 下 Vue 用
+    // setAttribute("viewbox", ...) 写入，SVG 缺少 viewBox 后不再缩放，
+    // 配合 MathJax 的 overflow: visible 会让巨大字形铺满视口。
+    const fixMathViewBox = () => {
+      document.querySelectorAll<SVGSVGElement>("mjx-container > svg[viewbox]").forEach((svg) => {
+        const viewBox = svg.getAttribute("viewbox");
+        if (!viewBox) return;
+        svg.setAttribute("viewBox", viewBox);
+        svg.removeAttribute("viewbox");
+      });
+    };
+
     onMounted(() => {
       initZoom();
+      fixMathViewBox();
       // Browser-side navbar version sync (localStorage 6h TTL + silent PyPI fetch).
       initVersionSync();
       // Locale-aware navbar logo link (theme hardcodes href="/"; en → /en/).
@@ -193,6 +207,7 @@ export default {
       () =>
         void nextTick(() => {
           initZoom();
+          fixMathViewBox();
         }),
     );
   },
