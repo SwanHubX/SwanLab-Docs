@@ -2,6 +2,10 @@
 
 如果你想要使用SwanLab私有化部署（社区版），请按照下面的流程进行安装。
 
+:::note
+本文档对应旧版单实例方案（`docker/`）。推荐使用新版的 [Docker-v2 版本私有化部署指引（docker-v2）](./deploy-v2.md)，支持业务服务多副本、Vector 指标缓冲与连接外部数据层；存量的单实例部署可继续按照本文档升级。
+:::
+
 ![logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/self_host/docker-deploy/swanlab-docker.jpg)
 
 ## 先决条件

@@ -26,6 +26,10 @@ SwanLab 自托管版本基于 [Docker](https://www.docker.com/) 部署，默认�
 
 ### 部署后修改
 
+:::tip docker-v2
+如果你使用 [docker-v2 多副本部署](./deploy-v2.md)，修改运行目录 `.env` 中的 `EXPOSE_PORT` 后执行 `docker compose up -d` 即可，无需修改 compose 文件。
+:::
+
 如果需要 SwanLab 服务部署完成后需要修改访问端口，则需要修改生成的 `docker-compose.yaml` 配置文件。
 
 在脚本执行的位置找到 `swanlab/` 目录，执行 `cd swanlab/` 后进入到 `swanlab` 目录下找到对应的 `docker-compose.yaml` 配置文件，然后修改 `traefik` 容器对应的端口 `ports`，如下所示：
@@ -53,3 +57,7 @@ swanlab: Upload error: An error occurred (InvalidAccessKeyId) when calling the P
 ```
 
 请检查你的服务器是否开放了`9000`端口，如果未开放，请在服务器防火墙/安全组中开放`9000`端口。
+
+:::tip docker-v2
+docker-v2 的本机 MinIO 由网关按路径转发，只需确保网关端口可访问，无需单独开放 `9000`。详见 [Docker 多副本部署与运维（docker-v2）](./deploy-v2.md)。
+:::
