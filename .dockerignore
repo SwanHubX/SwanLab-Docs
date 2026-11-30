@@ -14,3 +14,14 @@ graphify-out
 .claude
 .vscode
 .worktrees
+
+# Repo metadata / dev-only files. Excluded so editing them does not invalidate
+# the COPY . . layer and force a full site rebuild.
+docker/
+.github/
+README.md
+AGENTS.md
+CLAUDE.md
+TRICK.md
+.ruff_cache
+.workbuddy

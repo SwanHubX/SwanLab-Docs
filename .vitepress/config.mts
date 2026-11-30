@@ -302,6 +302,19 @@ export default extendConfig(
 
           return defaultFence(tokens, index, options, env, self);
         };
+
+        // juice 序列化 MathJax SVG 时会按 HTML 规则把驼峰属性名转小写
+        // （viewBox → viewbox），静态 HTML 和由它编译的页面 chunk 都会丢失
+        // viewBox，SPA 跳转后公式不再缩放。此处构建期还原，静态产物、SPA
+        // 和 dev 一并修复，运行时不需再补。
+        // 包 renderer.render 而非 math 规则：VitePress 的单例竞态会重新注册
+        // 规则并覆盖包装。
+        // 只改 <svg> 起始标签，避免误伤代码块里的同名字面量。
+        const restoreSvgAttrCase = (html: string) =>
+          html.replace(/<svg\b[^>]*>/g, (tag) => tag.replace(/\sviewbox="/, ' viewBox="'));
+        const originalRender = md.renderer.render.bind(md.renderer);
+        md.renderer.render = (tokens, options, env) =>
+          restoreSvgAttrCase(originalRender(tokens, options, env));
       },
       image: {
         lazyLoad: true,

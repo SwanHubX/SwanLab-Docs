@@ -2,7 +2,7 @@
   "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev",
-    "docs:build": "vitepress build && node scripts/enhance-doc-head.mjs",
+    "docs:build": "vitepress build && node scripts/enhance-doc-head.mjs && node scripts/check-math-svg.mjs",
     "docs:preview": "vitepress preview",
     "fmt": "oxfmt --write .",
     "fmt:check": "oxfmt --check .",
