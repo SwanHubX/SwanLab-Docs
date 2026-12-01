@@ -1,4 +1,4 @@
-# Docker-v2 版本私有化部署指引（推荐） <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# SwanLab Docker-v2 版本私有化部署指引（推荐） <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
 
 `Docker-v2` 是 SwanLab Docker 私有化部署的新版 Docker Compose 方案，支持的特性包括：
 
@@ -25,7 +25,10 @@
 ## 2. 安装
 
 :::warning
-`docker-v2/` 是模板目录，请勿直接在此执行 `docker compose up -d`。请通过 `install.sh` 生成运行目录（默认 `./swanlab`）。
+
+- `docker-v2/` 是模板目录，请勿直接在此执行 `docker compose up -d`。
+- 请通过 `install.sh` 生成运行目录（默认 `./swanlab`）。
+
 :::
 
 ```bash
@@ -55,7 +58,7 @@ cd self-hosted/docker-v2
 - 检查运行目录：
 
 ```bash
-./check.sh ./swanlab
+./check.sh <path_to_swanlab> # 默认 ./swanlab
 ```
 
 `check.sh` 为只读检查，退出码 `0` 表示正常，`1` 表示存在故障，`2` 表示目录不存在或未安装。
@@ -91,18 +94,21 @@ swanlab/
 
 ### 3.2 基础设施镜像
 
-| 组件       | 镜像地址                                                               | 说明                                             |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
-| Traefik    | `repo.swanlab.cn/public/traefik:3.6`                                   | 反向代理 / 网关入口                              |
-| Identify   | `repo.swanlab.cn/public/swanlab-helper/identify:v2.1`                  | 网关鉴权辅助镜像                                 |
-| Vector     | `repo.swanlab.cn/public/vector:0.61.0-debian`                          | 指标缓冲与转发                                   |
-| PostgreSQL | `repo.swanlab.cn/self-hosted/postgres:16.1`                            | PostgreSQL关系型数据库（用户、项目、实验元数据） |
-| Redis      | `repo.swanlab.cn/self-hosted/redis-stack:7.4.0-v8`                     | 缓存与会话存储                                   |
-| ClickHouse | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | 实验指标与日志数据库                             |
-| MinIO      | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-09-07T16-13-09Z` | S3 兼容对象存储（实验媒体资源与导出日志文件）    |
-| MinIO MC   | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-08-13T08-35-41Z`    | MinIO 客户端工具（用于初始化存储桶等）           |
+| 组件       | 镜像地址                                                               | 说明                                  |
+| ---------- | ---------------------------------------------------------------------- | ------------------------------------- |
+| Traefik    | `repo.swanlab.cn/public/traefik:3.6`                                   | 反向代理 / 网关入口                   |
+| Identify   | `repo.swanlab.cn/public/swanlab-helper/identify:v2.1`                  | 网关鉴权辅助镜像                      |
+| Vector     | `repo.swanlab.cn/public/vector:0.61.0-debian`                          | 指标缓冲与转发                        |
+| PostgreSQL | `repo.swanlab.cn/self-hosted/postgres:16.1`                            | PostgreSQL关系型数据库                |
+| Redis      | `repo.swanlab.cn/self-hosted/redis-stack:7.4.0-v8`                     | 缓存与会话存储                        |
+| ClickHouse | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | 实验指标与日志数据库                  |
+| MinIO      | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-09-07T16-13-09Z` | S3 兼容对象存储（实验文件与媒体资源） |
+| MinIO MC   | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-08-13T08-35-41Z`    | MinIO 客户端工具（用于初始化存储桶）  |
 
-> 使用 `configure.sh` 连接某一项外部数据服务后，对应的本机容器不会启动，可忽略该镜像。
+:::warning
+使用 `configure.sh` 配置外接数据服务后，对应的本机容器不会启动，可忽略该镜像。
+
+:::
 
 ## 4. 环境变量与数据层配置
 
@@ -134,7 +140,7 @@ PostgreSQL、Redis、ClickHouse、MinIO 支持本机容器与外部实例的任�
 ./configure.sh ./swanlab --vector 2 # 只调整 Vector 实例数
 ```
 
-交互约定：
+交互说明：
 
 - 每项先选 `1=本机容器` / `2=外部实例`，直接回车保持当前设置，可只切换其中几项。
 - 提示中的 `[值]` 是 `.env` 中的当前值，回车即保持。
@@ -155,37 +161,9 @@ PostgreSQL、Redis、ClickHouse、MinIO 支持本机容器与外部实例的任�
 `configure.sh` 只调整数据层连接与 Vector 实例数，**不迁移数据**。切换到外部实例前，请先准备好外部库表与 S3 存储桶（桶名可自定义，需提前创建）。
 :::
 
-## 5. 扩缩容
+## 5. 升级与回滚
 
-### 5.1 业务服务副本
-
-修改 `.env` 中对应的 `*_REPLICAS` 后，在运行目录执行：
-
-```bash
-cd ./swanlab
-docker compose up -d
-```
-
-`server` / `auth` / `house` / `next` 通过网关分发，可随时增减副本。`server → house`、`next → cloud` 通过 Docker 内置 DNS 直接连接，不经过网关的健康检查。
-
-### 5.2 Vector 实例扩缩容
-
-每个 Vector 实例独占一个缓冲目录，**禁止使用 `docker compose --scale`**。实例数由 `.env` 的 `VECTOR_REPLICAS` 决定，但容器定义需要先重新生成，请通过 `configure.sh` 调整：
-
-```bash
-./configure.sh ./swanlab --vector 2   # 扩容到 2 个实例
-./configure.sh ./swanlab              # 交互式调整（可同时修改数据层）
-./configure.sh ./swanlab --status     # 只读查看当前实例数
-```
-
-- 扩容：新实例带独立缓冲目录启动，网关会自动把它加入负载均衡。
-- 缩容：脚本先暂停 House，等待 Vector 发送完缓冲的指标，再删除多余实例；`data/vector-N` 目录保留，不会丢指标。
-- 每个实例约占 40 GiB 缓冲（4 × 10 GiB），调整前请确认数据分区余量。
-- 只改 `.env` 后执行 `docker compose up -d` 不会生效，必须通过 `configure.sh` 重新生成。
-
-## 6. 升级与回滚
-
-升级会短暂中断服务，请在维护窗口执行，并提前通知使用中的用户。
+升级会短暂中断服务，请在维护窗口执行，并提前通知正在使用的用户。
 
 ```bash
 # 1. 升级前只读检查（版本、磁盘、配置、生成结果与容器状态）
@@ -205,30 +183,53 @@ docker compose up -d
 - 回滚只恢复配置与镜像版本，不改动数据库；数据库结构兼容旧版本，回滚后的旧版本仍可正常运行。
 - `docker-compose.override.yaml` 在升级与回滚中自动保留；自定义服务请写在这里。
 
+## 6. 实例扩缩容
+
+### 6.1 业务服务副本
+
+SwanLab 的业务服务容器可以支持自定义扩缩容，通过修改 `.env` 中对应的 `*_REPLICAS` 后，在运行目录执行：
+
+```bash
+cd ./swanlab
+docker compose up -d
+```
+
+`swanlab-server` / `swanlab-auth` / `swanlab-house` / `swanlab-next` 的请求通过网关分发，可按需随时扩缩副本数量。
+
+### 6.2 Vector 实例扩缩容
+
+Vector 默认只有一个实例，每个 Vector 实例独占一个缓冲目录，**禁止使用 `docker compose --scale`**。实例数由 `.env` 的 `VECTOR_REPLICAS` 决定，但容器定义需要先重新生成，请通过 `configure.sh` 调整：
+
+```bash
+./configure.sh <path_to_swanlab>
+```
+
+- **扩容**：新实例带独立缓冲目录启动，网关会自动把它加入负载均衡。
+- **缩容**：脚本先暂停 House，等待 Vector 发送完缓冲的指标，再删除多余实例；`data/vector-N` 目录保留。
+- 每个实例约占 40 GiB 缓冲（4 × 10 GiB），调整前请确认数据分区余量。
+- 仅修改 `.env` 后执行 `docker compose up -d` 不会生效，必须通过 `configure.sh` 重新生成。
+
 ## 7. 从旧版 Docker 部署迁移
 
-将旧版 `docker/`（fluent-bit 架构）迁移到 docker-v2：
+将旧版的 Docker 单实例服务（fluent-bit 架构）迁移到 Docker-v2 版本，可以通过 `migrate.sh` 脚本执行服务迁移：
 
 ```bash
-# 在原目录直接迁移
-./migrate.sh <旧运行目录>
-
-# 迁移到新目录：完成后拷贝数据，旧目录原样保留
+# 推荐：将此前的 swanlab 迁移到新目录：完成后拷贝数据，旧目录原样保留
 ./migrate.sh <旧运行目录> --to <新运行目录>
+
+# 在原目录原地升级迁移，暂不推荐在正式服务执行
+./migrate.sh <旧运行目录>
 ```
 
-- **前提**：旧版容器实例运行健康；请传入旧版安装生成的运行目录（一般包含 `.env`、`docker-compose.yaml`、`data/`），而不是仓库中的 `docker/` 模板目录。
-- **迁移范围**：仅支持「旧版全本机部署 → docker-v2 全本机部署」。旧版数据层已经连接外部实例时不支持自动迁移；如需连接外部实例，请先完成迁移，再用 `configure.sh` 切换。
-- 迁移过程会等待指标写完、下线旧容器、生成新配置并启动健康检查；数据目录不会被移动，旧的 compose 与 `.env` 文件会保留在备份中，可直接回退到旧版部署。迁移时，已有的 ClickHouse 系统日志表会设置为只保留 7 天。
-- 稳定运行后，可清理不再使用的旧版数据卷：
+::: warning ⚠️注意
 
-```bash
-docker volume rm swanlab-house fluent-bit
-```
+- 为保证服务稳定过渡，建议使用 `--to` 选项将旧版swanlab服务运行目录迁移到一个新目录，待稳定运行后再清理原服务，以便服务备份回滚。
+- 仅支持「旧版全本机部署 → docker-v2 本机部署」。如需连接外部数据库服务实例，请先完成迁移，再用 `configure.sh` 切换。
+
+:::
 
 ## 8. 日常运维
 
 - 查看容器状态：`cd ./swanlab && docker compose ps`
 - 查看服务日志：`docker compose logs -f <service>`
 - 运行状态检查：在 `docker-v2/` 目录执行 `./check.sh ./swanlab`
-- 内置 ClickHouse 默认关闭 `system` 下的 `*_log` 表（仅保留 `crash_log`，数据保留 7 天），避免日志长期增长占满磁盘。升级或迁移时，已有的系统日志表也会设置为只保留 7 天，由后台自动清理；使用外部 ClickHouse 时需在其实例上自行配置。

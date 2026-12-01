@@ -1,4 +1,4 @@
-# Deploying with Docker <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# Deploying with Docker(Legacy) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
 
 To deploy SwanLab Community Edition privately, follow the installation steps below.
 
@@ -78,12 +78,6 @@ SwanLab Community Edition uses port `8000` by default. If using the default conf
 ![](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/self_host/docker-deploy/create-account.png)
 
 Now, activate your primary account. Activation requires 1 License, which can be obtained for free from the [SwanLab Official Website](https://swanlab.cn) for personal use.
-
-:::warning Offline Verification
-
-In versions > `v1.1` of private deployment, it supports verifying the License in an offline environment.
-
-:::
 
 ![](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/self_host/docker-deploy/apply-license.png)
 

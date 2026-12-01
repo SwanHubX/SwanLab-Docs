@@ -1,4 +1,4 @@
-# 使用Docker进行部署 <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# 使用Docker进行部署（旧版） <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
 
 如果你想要使用SwanLab私有化部署（社区版），请按照下面的流程进行安装。
 
@@ -82,12 +82,6 @@ SwanLab社区版默认会使用`8000`端口，如果你使用的是默认配置�
 ![](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/self_host/docker-deploy/create-account.png)
 
 现在，你需要激活你的主账号。激活需要1个License，个人使用可以免费在[SwanLab官网](https://swanlab.cn)申请一个，位置在 「设置」-「账户与许可证」。
-
-:::warning 离线验证
-
-在私有化部署 > `v2.8.0`的版本中，支持在离线环境下验证License。
-
-:::
 
 ![](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/self_host/docker-deploy/apply-license.png)
 
