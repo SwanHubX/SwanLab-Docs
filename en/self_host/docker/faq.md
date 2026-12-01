@@ -26,6 +26,10 @@ The installation script provides some configuration options, including data stor
 
 ### Modifying after deployment
 
+:::tip docker-v2
+If you are using the [Docker-v2 deployment](./deploy-v2.md), simply update `EXPOSE_PORT` in `<PATH_TO_SWANLAB>/.env` and run `docker compose up -d`—no need to edit the Compose file.
+:::
+
 If you need to modify the access port after the SwanLab service has been deployed, you need to modify the generated `docker-compose.yaml` configuration file.
 
 Find the `swanlab/` directory at the location where the script was executed, run `cd swanlab/` to enter the `swanlab` directory, locate the corresponding `docker-compose.yaml` configuration file, and then modify the port `ports` for the `traefik` container as shown below:
@@ -53,3 +57,7 @@ swanlab: Upload error: An error occurred (InvalidAccessKeyId) when calling the P
 ```
 
 Please check whether your server has **port 9000** open. If it is not open, configure your server's firewall/security group to allow traffic on **port 9000**.
+
+:::tip docker-v2
+In Docker-v2, local MinIO traffic is routed by path through the gateway—you only need to expose the gateway port, not port `9000`. See the [Docker-v2 Deployment Guide](./deploy-v2.md).
+:::

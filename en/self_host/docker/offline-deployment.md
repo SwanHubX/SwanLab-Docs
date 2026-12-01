@@ -1,170 +1,79 @@
-# Pure Offline Environment Deployment
+# Offline Deployment
 
-> [!NOTE]  
-> This guide is for deploying SwanLab in an offline server environment.
-
-## Deployment Process
-
-### 1. Download Docker Images
-
-Since the private version of [SwanLab](https://github.com/SwanHubX/self-hosted) is Docker-based, you need to download all required images on an internet-connected machine first.
-
-> [!NOTE]  
-> Ensure the download machine has the same CPU architecture as the target server. For example, if your server uses AMD64, download images on an AMD64 machine—not on ARM64 devices like MacBooks.
-
-On a machine with Docker installed, execute the [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh) script to download the images. This generates a `swanlab_images.tar` archive.
-
-::: details pull-images.sh Script Details
-
-```shell
-#!/bin/bash
-
-# Define image list
-images=(
-  "repo.swanlab.cn/self-hosted/traefik:v3.1"
-  "repo.swanlab.cn/self-hosted/postgres:16.1"
-  "repo.swanlab.cn/self-hosted/redis-stack:7.2.0-v15"
-  "repo.swanlab.cn/self-hosted/clickhouse-server:24.3"
-  "repo.swanlab.cn/self-hosted/logrotate:1.0"
-  "repo.swanlab.cn/self-hosted/fluent-bit:3.1"
-  "repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z"
-  "repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-04-08T15-39-49Z"
-  "repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4"
-  "repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4"
-  "repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4"
-  "repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4"
-)
-
-# Pull images
-for image in "${images[@]}"; do
-  docker pull "$image"
-done
-
-# Save images to file
-echo "Packaging images into swanlab_images.tar..."
-docker save -o ./swanlab_images.tar "${images[@]}"
-
-echo "All images are saved to swanlab_images.tar. Ready for upload to the target server!"
-```
-
-:::
-
-### 2. Upload Images to Target Server
-
-Use tools like [sftp](https://www.ssh.com/academy/ssh/sftp-ssh-file-transfer-protocol). Example:
-
-- Connect to the server:
-
-```bash
-$ sftp username@remote_host
-```
-
-- Upload the file:
-
-```bash
-> put swanlab_images.tar swanlab_images.tar
-```
-
-> [!TIP]  
-> Tools like [Termius](https://termius.com/) simplify file transfers via SSH.
-
-### 3. Load Images
-
-> [!NOTE]  
-> Docker must be installed on the target server.
-
-After uploading, load the images:
-
-```bash
-$ docker load -i swanlab_images.tar
-```
-
-Verify loaded images with `docker images`:
-
-```bash
-(base) root@swanlab:~# docker images
-REPOSITORY                                              TAG                            IMAGE ID       CREATED         SIZE
-repo.swanlab.cn/self-hosted/swanlab-server              v3.3.0                         a2b992161a68   8 days ago      1.46GB
-repo.swanlab.cn/self-hosted/swanlab-next                v3.3.0                         7a33e5b1afc5   3 weeks ago     265MB
-... [truncated for brevity]
-```
-
-### 4. Install SwanLab Service
-
-After loading images, run the installation script to deploy and start services.
-
-On an internet-connected machine, clone the repository:
-
-```bash
-$ git clone https://github.com/SwanHubX/self-hosted.git
-```
-
-Upload the `self-hosted` folder to the target server.
-
----
-
-On the target server, navigate to the `self-hosted` directory and execute `./docker/install.sh`. Successful installation displays:
-
-```bash
-$ ./docker/install.sh
-
-...
-   _____                    _           _
-  / ____|                  | |         | |
- | (_____      ____ _ _ __ | |     __ _| |__
-  \___ \ \ /\ / / _` | '_ \| |    / _` | '_ \
-  ____) \ V  V / (_| | | | | |___| (_| | |_) |
- |_____/ \_/\_/ \__,_|_| |_|______\__,_|_.__/
-
- Self-Hosted Docker v3.6.4 - @SwanLab
-
-🎉 Wow, the installation is complete. Everything is perfect.
-🥰 Congratulations, self-hosted SwanLab can be accessed using {IP}:8000
-```
-
-> [!TIP]  
-> By default, the script uses a China-based mirror source. For [DockerHub](https://hub.docker.com/), use:
+> [!NOTE]
 >
-> ```bash
-> $ ./docker/install-dockerhub.sh
-> ```
+> This guide explains how to pull, package, and load SwanLab container images for air-gapped environments. For installation and upgrade steps, refer to the corresponding deployment guide.
 
-The script creates a `swanlab/` directory containing:
+## 1. Pull and Package Images
 
-- `docker-compose.yaml`: Docker Compose configuration
-- `.env`: Secret file with initialized database passwords
-
-Check container status in the `swanlab` directory:
+On an internet-connected machine, run [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh). The script maintains image lists for both Docker-v2 and Docker-legacy—pass `--v2` to select Docker-v2:
 
 ```bash
-$ docker compose ps -a
-... [container list]
+cd self-hosted/scripts
+
+# Docker-v2 (Recommended)
+./pull-images.sh --v2 --save
+
+# Docker-legacy
+./pull-images.sh --save
 ```
 
-View logs with `docker compose logs <container_name>`.
+| Option   | Description                                                          |
+| -------- | -------------------------------------------------------------------- |
+| `--v2`   | Pull Docker-v2 images; defaults to legacy Docker images when omitted |
+| `--save` | Export pulled images into `swanlab_images.tar`                       |
+| `--list` | Print the image list without pulling                                 |
 
-### 5. Access SwanLab
+> Package the images on a host with the **same CPU architecture** as your target server. For example, if your target server is AMD64, do not package images on an ARM64 laptop.
 
-After installation, access SwanLab at `http://localhost:8000` (default port: 8000). Follow the [activation guide](./deploy.md#_3-activate-the-primary-account) for the first login.
+## 2. Image List
 
-### 6. Upgrade SwanLab
+### Docker-v2 (Recommended)
 
-To upgrade:
+| Component      | Image                                                                  | Description                                                   |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Traefik        | `repo.swanlab.cn/public/traefik:3.6`                                   | Reverse proxy / API gateway                                   |
+| Identify       | `repo.swanlab.cn/public/swanlab-helper/identify:v2.1`                  | Gateway authentication helper                                 |
+| Vector         | `repo.swanlab.cn/public/vector:0.61.0-debian`                          | Metric buffering and forwarding                               |
+| PostgreSQL     | `repo.swanlab.cn/self-hosted/postgres:16.1`                            | Relational database (users, projects, experiment metadata)    |
+| Redis          | `repo.swanlab.cn/self-hosted/redis-stack:7.4.0-v8`                     | Cache and session store                                       |
+| ClickHouse     | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | Time-series database for experiment metrics and logs          |
+| MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-09-07T16-13-09Z` | S3-compatible object storage (media assets and exported logs) |
+| MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-08-13T08-35-41Z`    | MinIO CLI client (bucket initialization, etc.)                |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | Core backend service                                          |
+| swanlab-auth   | `repo.swanlab.cn/self-hosted/swanlab-auth:v3.6.4`                      | Authentication and authorization service                      |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | Experiment metrics ingestion and analytics backend            |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | Frontend chart rendering service                              |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | Web UI frontend                                               |
 
-1. On an internet-connected machine, sync the latest `self-hosted` repository.
-2. Run the upgrade script:
+### Docker-legacy
+
+| Component      | Image                                                                  | Description                                                   |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Traefik        | `repo.swanlab.cn/self-hosted/traefik:v3.1`                             | Reverse proxy / API gateway                                   |
+| PostgreSQL     | `repo.swanlab.cn/self-hosted/postgres:16.1`                            | Relational database (users, projects, experiment metadata)    |
+| Redis          | `repo.swanlab.cn/self-hosted/redis-stack:7.2.0-v15`                    | Cache and session store                                       |
+| ClickHouse     | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | Time-series database for experiment metrics and logs          |
+| logrotate      | `repo.swanlab.cn/self-hosted/logrotate:1.0`                            | Container log rotation                                        |
+| Fluent Bit     | `repo.swanlab.cn/self-hosted/fluent-bit:3.1`                           | Log collection and forwarding                                 |
+| MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z` | S3-compatible object storage (media assets and exported logs) |
+| MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-04-08T15-39-49Z`    | MinIO CLI client (bucket initialization, etc.)                |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | Core backend service                                          |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | Experiment metrics ingestion and analytics backend            |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | Frontend chart rendering service                              |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | Web UI frontend                                               |
+
+## 3. Load Images
+
+Transfer the `self-hosted` repository and `swanlab_images.tar` to the target server (e.g., via `scp` or `sftp`), then load the archive:
 
 ```bash
-$ ./docker/upgrade.sh
+docker load -i swanlab_images.tar
 ```
 
-3. Export and upload new images to the target server.
-4. Upload the updated `self-hosted` folder (⚠️ Do not overwrite existing data directories).
-5. On the offline server, execute:
+Once loaded, proceed with your chosen deployment guide:
 
-```bash
-cd self-hosted
-./docker/upgrade.sh
-```
+- [Docker-v2 Self-Hosted Deployment Guide (Recommended)](./deploy-v2.md)
+- [Deploying with Docker (Legacy)](./deploy.md)
 
-The upgrade completes after the script finishes.
+> For offline upgrades, pull and load the new version's images first, then follow the upgrade steps in your deployment guide.

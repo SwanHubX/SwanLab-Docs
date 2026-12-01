@@ -1,6 +1,10 @@
-# Deploying with Docker(Legacy) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# Deploying with Docker (Legacy) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
 
 To deploy SwanLab Community Edition privately, follow the installation steps below.
+
+:::note
+This guide covers the legacy single-instance deployment (`docker/`). For new deployments, we recommend the [Docker-v2 Self-Hosted Deployment Guide](./deploy-v2.md), which supports multi-replica application services, Vector metric buffering, and external data services. Existing single-instance deployments can continue upgrading using this guide.
+:::
 
 ![logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/self_host/docker-deploy/swanlab-docker.jpg)
 
