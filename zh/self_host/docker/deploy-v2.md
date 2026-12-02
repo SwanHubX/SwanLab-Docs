@@ -3,7 +3,7 @@
 `Docker-v2` 是 SwanLab 的 Docker Compose 私有化部署方案，相比[旧版单实例方案](./deploy.md)，支持以下特性：
 
 - **应用服务多副本**：SwanLab 应用服务容器支持多副本运行，请求由内置网关统一分发做负载均衡
-- **高性能指标缓冲队列**：实验指标先写入 Vector 高性能指标缓冲队列，再写入 ClickHouse，指标上报更平稳
+- **高性能指标缓冲队列**：实验指标通过 Vector 高性能指标缓冲队列异步落库，吞吐量更大，负载更平稳
 - **数据层可替换**：PostgreSQL / Redis / ClickHouse / 对象存储支持本机部署，也可接入外部托管或自建服务
 
 ![SwanLab Docker](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/self_host/docker-deploy/swanlab-docker.jpg)
@@ -28,7 +28,7 @@
 
 :::
 
-下文所述的管理脚本（`install.sh` / `upgrade.sh` / `migrate.sh` / `configure.sh` / `check.sh`）均在 `self-hosted/docker-v2/` 模板目录下执行；`<PATH_TO_SWANLAB>` 表示运行目录，默认为当前目录下的 `./swanlab`。
+部署管理脚本（包括 `install.sh` / `upgrade.sh` / `migrate.sh` / `configure.sh` / `check.sh`）均需要在 `self-hosted/docker-v2/` 目录下执行；`<PATH_TO_SWANLAB>` 表示 SwanLab Docker 私有化服务的运行目录，默认为当前目录下的 `./swanlab`。
 
 ```bash
 git clone https://github.com/SwanHubX/self-hosted.git
@@ -36,7 +36,7 @@ cd self-hosted/docker-v2
 ./install.sh
 ```
 
-按提示确认数据目录与端口，并为每项数据服务选择「本机容器」或「外部实例」；全部回车表示数据服务均使用本机容器。
+按提示确认数据目录与端口，并为每项数据服务选择 **「本机容器」** 或 **「外部实例」**；全部回车表示默认使用本机容器。
 
 | 参数              | 默认值      | 说明                                                                          |
 | ----------------- | ----------- | ----------------------------------------------------------------------------- |
@@ -96,7 +96,7 @@ swanlab/
 
 ## 3. 升级与回滚
 
-正在运行中的服务使用 `upgrade.sh` 升级；旧版单实例部署请先完成 [4. 从旧版 Docker 部署迁移](#_4-从旧版-docker-部署迁移)。
+已部署的服务可使用 `upgrade.sh` 升级；旧版单实例部署请先完成 [4. 从旧版 Docker 部署迁移](#_4-从旧版-docker-部署迁移)。
 
 升级会短暂中断服务，建议在维护窗口执行，并提前通知正在使用的用户。
 
@@ -124,15 +124,14 @@ cd self-hosted && git pull && cd docker-v2
 | `-y`、`--yes`             | 关闭         | 跳过交互确认                                                                    |
 | `--rollback <BACKUP_DIR>` | —            | 回滚至指定备份；仅恢复配置与镜像版本，不改动数据库                              |
 
-- 升级前自动备份配置文件（不含数据库数据）至 `<PATH_TO_SWANLAB>/backups/pre-upgrade-<TIMESTAMP>/`，跨版本升级前建议自行备份数据；升级沿用原有的 `VECTOR_REPLICAS`，旧 `.env` 缺少该变量时脚本按当前实例数补齐。
-- 升级失败不会自动回滚：脚本保留备份后退出，是否回滚由用户决定。
-- 回滚仅恢复配置与镜像版本，不改动数据库；表结构前向兼容，回滚后的旧版本仍可正常运行。
+- 升级前会自动备份配置文件至 `<PATH_TO_SWANLAB>/backups/pre-upgrade-<TIMESTAMP>/`，跨版本升级前建议自行备份数据。
+- 升级失败不会自动回滚：脚本保留备份后退出，由用户根据备份的配置文件决定是否回滚。
 - `docker-compose.override.yaml` 在升级与回滚中均会保留。
 - `--check` 与 `--rollback` 不可同时使用。
 
 ## 4. 从旧版 Docker 部署迁移
 
-`migrate.sh` 用于将旧版 Docker 单实例部署（fluent-bit 架构）迁移至 Docker-v2：
+`migrate.sh` 用于将旧版 Docker 单实例部署的架构迁移至 Docker-v2：
 
 ```bash
 # 推荐：迁移至新目录，旧目录原样保留（需本机已安装 rsync）
@@ -151,8 +150,9 @@ cd self-hosted && git pull && cd docker-v2
 
 :::warning
 
-- **仅支持「旧版全本机部署 → Docker-v2 全本机部署」**。旧版数据层已使用外部实例的，需手工迁移；迁移后如需切换外部实例，见 [5. 基础服务配置](#_5-基础服务配置)。
-- 建议通过 `--to` 迁移至新目录（依赖 `rsync`，未安装可通过 `apt install -y rsync` 或 `yum install -y rsync` 安装），确认稳定运行后再清理旧目录，便于回退。回滚方式：在新目录执行 `docker compose down`，再回旧目录执行 `docker compose up -d`。
+- **仅支持「旧版全本机部署 → Docker-v2 全本机部署」**。迁移后如需切换外部数据库服务，见 [5. 基础服务配置](#_5-基础服务配置)。
+- 建议通过 `--to` 迁移至新目录（依赖 `rsync`，未安装可通过 `apt install -y rsync` 或 `yum install -y rsync` 安装），确认稳定运行后再清理旧目录，便于回退。
+- 回滚方式：在`<PATH_TO_SWANLAB>`目录执行 `docker compose down`，再回旧的`<PATH_TO_OLD_SWANLAB>`目录执行 `docker compose up -d`。
 
 :::
 
@@ -175,19 +175,19 @@ PostgreSQL、Redis、ClickHouse 与对象存储均支持本机容器与外部实
 
 交互说明：
 
-- 每项先选择 `1=本机容器` / `2=外部实例`，直接回车保持当前设置。
+- 每项先选择 `1=本机容器` / `2=外部实例`，回车表示保持当前设置。
 - 提示中的 `[值]` 为 `.env` 当前值，回车即保持当前选项。
-- 脚本仅改写 `.env` 并重建受影响的容器；已切换至外部的本机数据容器会清理，但数据目录仍保留，可随时切回本机。
+- 脚本仅改写 `.env` 并重建受影响的容器；已切换至外部的本机数据容器会清理，但数据目录仍保留以便切换。
 - `COMPOSE_PROFILES` 由脚本自动维护，无需手工增删。
 
-接入外部服务时 `configure.sh` 会写入 `.env` 的变量（便于提前准备连接信息）：
+`configure.sh`接入外部数据服务时，需要依赖以下信息：
 
-| 服务       | 变量                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| PostgreSQL | `DATABASE_URL`；`DATABASE_URL_REPLICA`（只读副本，可选）                                                                                        |
-| Redis      | `REDIS_URL`                                                                                                                                     |
-| ClickHouse | `CLICKHOUSE_HOST`、`CLICKHOUSE_HTTP_PORT`、`CLICKHOUSE_TCP_PORT`、`CLICKHOUSE_DATABASE`、`CLICKHOUSE_USER`、`CLICKHOUSE_PASSWORD`               |
-| S3         | `SS_STORAGE_TYPE=remote`；`S3_PUBLIC_*` / `S3_PRIVATE_*`（ENDPOINT、REGION、BUCKET、DOMAIN、ACCESS_KEY、SECRET_KEY、PORT、USE_SSL、PATH_STYLE） |
+| 服务       | 变量                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL | `DATABASE_URL` 数据库连接串；`DATABASE_URL_REPLICA`（只读副本数据库连接串，可选）                                                                                         |
+| Redis      | `REDIS_URL`                                                                                                                                                               |
+| ClickHouse | `CLICKHOUSE_HOST`、`CLICKHOUSE_HTTP_PORT`、`CLICKHOUSE_TCP_PORT`、`CLICKHOUSE_DATABASE`、`CLICKHOUSE_USER`、`CLICKHOUSE_PASSWORD`                                         |
+| S3         | `SS_STORAGE_TYPE=remote`；`S3_PUBLIC_*` / `S3_PRIVATE_*`（ENDPOINT、REGION、BUCKET、DOMAIN、ACCESS_KEY、SECRET_KEY、PORT、USE_SSL、PATH_STYLE），对象存储桶所需的配置信息 |
 
 :::warning
 

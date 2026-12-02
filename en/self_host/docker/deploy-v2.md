@@ -3,8 +3,8 @@
 `Docker-v2` is SwanLab's Docker Compose self-hosted deployment architecture. Compared to the [legacy single-instance deployment](./deploy.md), it adds:
 
 - **Multi-replica application services**: Run multiple replicas of SwanLab's application containers behind a built-in load-balancing gateway.
-- **High-throughput metric buffering**: Experiment metrics are buffered in Vector before being written to ClickHouse for smoother ingestion under load.
-- **Pluggable data services**: Deploy PostgreSQL, Redis, ClickHouse, and object storage as local containers, or connect to external managed or self-hosted instances.
+- **High-throughput metric buffering**: Experiment metrics are persisted asynchronously through a high-performance Vector buffer queue for higher throughput and steadier load.
+- **Pluggable data services**: Deploy PostgreSQL, Redis, ClickHouse, and object storage as local containers, or connect to external managed or self-hosted services.
 
 ![SwanLab Docker](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/self_host/docker-deploy/swanlab-docker.jpg)
 
@@ -28,7 +28,7 @@
 
 :::
 
-All management scripts referenced below (`install.sh`, `upgrade.sh`, `migrate.sh`, `configure.sh`, `check.sh`) must be run from the `self-hosted/docker-v2/` template directory. `<PATH_TO_SWANLAB>` refers to your runtime directory (defaults to `./swanlab` in the current directory).
+All deployment management scripts (`install.sh`, `upgrade.sh`, `migrate.sh`, `configure.sh`, and `check.sh`) must be run from the `self-hosted/docker-v2/` directory. `<PATH_TO_SWANLAB>` refers to the runtime directory for your self-hosted SwanLab Docker deployment (`./swanlab` in the current directory by default).
 
 ```bash
 git clone https://github.com/SwanHubX/self-hosted.git
@@ -36,7 +36,7 @@ cd self-hosted/docker-v2
 ./install.sh
 ```
 
-Follow the interactive prompts to confirm the data directory and port, and choose between a **local container** or an **external instance** for each data service. Press Enter on all prompts to use local containers for everything.
+Follow the prompts to confirm the data directory and port, then choose between a **local container** and an **external instance** for each data service. Press Enter through all prompts to use local containers by default.
 
 | Option            | Default     | Description                                                                                                           |
 | ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -96,9 +96,9 @@ Core configuration lives in `<PATH_TO_SWANLAB>/.env`. After changing service rep
 
 ## 3. Upgrading & Rollback
 
-Use `upgrade.sh` to upgrade a running Docker-v2 deployment. If you are still on the legacy single-instance setup, complete [4. Migrating from Legacy Docker Deployment](#_4-migrating-from-legacy-docker-deployment) first.
+Use `upgrade.sh` to upgrade an existing Docker-v2 deployment. If you are still on the legacy single-instance setup, complete [4. Migrating from Legacy Docker Deployment](#_4-migrating-from-legacy-docker-deployment) first.
 
-Upgrading causes brief downtime. Plan a maintenance window and notify active users in advance.
+Upgrading causes brief downtime. Schedule a maintenance window and notify active users in advance.
 
 ```bash
 # Pull the latest repository templates first
@@ -124,15 +124,14 @@ cd self-hosted && git pull && cd docker-v2
 | `-y`, `--yes`             | Off              | Skip confirmation prompts                                                                                            |
 | `--rollback <BACKUP_DIR>` | —                | Roll back to a backup; restores configs and image versions only without modifying the database                       |
 
-- Before upgrading, configs (excluding database data) are backed up automatically to `<PATH_TO_SWANLAB>/backups/pre-upgrade-<TIMESTAMP>/`. Back up your database data separately before major upgrades. Your existing `VECTOR_REPLICAS` count is preserved (and backfilled from running instances if missing in an older `.env`).
-- Failed upgrades do not roll back automatically: the script preserves the backup and exits so you can inspect and decide whether to roll back.
-- Rollback restores configuration and image versions without touching the database. Database schemas are forward-compatible, so the previous application version continues to run cleanly.
+- Before upgrading, configuration files are automatically backed up to `<PATH_TO_SWANLAB>/backups/pre-upgrade-<TIMESTAMP>/`. We recommend backing up your data separately before major version upgrades.
+- Failed upgrades do not roll back automatically—the script keeps the backup and exits so you can review the saved configuration and decide whether to roll back.
 - `docker-compose.override.yaml` is preserved across both upgrades and rollbacks.
-- `--check` and `--rollback` are mutually exclusive.
+- `--check` and `--rollback` cannot be used together.
 
 ## 4. Migrating from Legacy Docker Deployment
 
-Use `migrate.sh` to migrate a legacy single-instance Docker deployment (Fluent Bit architecture) to Docker-v2:
+Use `migrate.sh` to migrate a legacy single-instance Docker deployment to Docker-v2:
 
 ```bash
 # Recommended: migrate into a new directory while leaving the legacy directory intact (requires rsync)
@@ -151,14 +150,15 @@ Use `migrate.sh` to migrate a legacy single-instance Docker deployment (Fluent B
 
 :::warning
 
-- **Only "legacy all-local → Docker-v2 all-local" is supported automatically.** If your legacy deployment uses external data services, migrate manually. To switch to external instances after migrating, see [5. Configuring Data Services](#_5-configuring-data-services).
-- We strongly recommend migrating into a new directory with `--to` (requires `rsync`; install via `apt install -y rsync` or `yum install -y rsync` if missing), and only removing the legacy directory after verifying stability. To roll back: run `docker compose down` in the new directory, then `docker compose up -d` in the legacy directory.
+- **Only all-local legacy to all-local Docker-v2 migrations are supported.** To switch to external database services after migrating, see [5. Configuring Data Services](#_5-configuring-data-services).
+- We recommend migrating into a new directory with `--to` (requires `rsync`; install via `apt install -y rsync` or `yum install -y rsync` if missing), and removing the legacy directory only after verifying stability so you can easily roll back if needed.
+- To roll back: run `docker compose down` in `<PATH_TO_SWANLAB>`, then run `docker compose up -d` in `<PATH_TO_OLD_SWANLAB>`.
 
 :::
 
 ## 5. Configuring Data Services
 
-PostgreSQL, Redis, ClickHouse, and object storage can each be mixed and matched between local containers and external instances. Use `configure.sh` to reconfigure connections at any time after installation.
+PostgreSQL, Redis, ClickHouse, and object storage can each be mixed and matched between local containers and external instances. If you didn't configure external services during installation—or want to change data connections later—use `configure.sh`.
 
 ```bash
 ./configure.sh <PATH_TO_SWANLAB> --status    # Read-only view of current topology
@@ -175,19 +175,19 @@ PostgreSQL, Redis, ClickHouse, and object storage can each be mixed and matched 
 
 Interactive prompt notes:
 
-- For each service, choose `1` (local container) or `2` (external instance), or press Enter to keep the current mode.
-- Values shown in `[brackets]` reflect the current `.env` setting; press Enter to keep them unchanged.
-- The script updates `.env` and recreates only affected containers. Local data containers switched to external mode are stopped and removed, while their data directories are preserved so you can switch back anytime.
-- `COMPOSE_PROFILES` is managed automatically—do not edit it manually.
+- For each service, choose `1` (local container) or `2` (external instance), or press Enter to keep the current setting.
+- Values in `[brackets]` show the current `.env` setting; press Enter to keep them unchanged.
+- The script updates `.env` and recreates only affected containers. Local data containers switched to external instances are removed, while their data directories are preserved in case you switch back.
+- `COMPOSE_PROFILES` is managed automatically—no need to edit it manually.
 
-Environment variables written to `.env` by `configure.sh` when connecting external services (for preparing connection details ahead of time):
+When connecting external data services, `configure.sh` requires the following details:
 
-| Service    | Variables                                                                                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PostgreSQL | `DATABASE_URL`; `DATABASE_URL_REPLICA` (read replica, optional)                                                                                                  |
-| Redis      | `REDIS_URL`                                                                                                                                                      |
-| ClickHouse | `CLICKHOUSE_HOST`, `CLICKHOUSE_HTTP_PORT`, `CLICKHOUSE_TCP_PORT`, `CLICKHOUSE_DATABASE`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`                                |
-| S3         | `SS_STORAGE_TYPE=remote`; `S3_PUBLIC_*` / `S3_PRIVATE_*` (`ENDPOINT`, `REGION`, `BUCKET`, `DOMAIN`, `ACCESS_KEY`, `SECRET_KEY`, `PORT`, `USE_SSL`, `PATH_STYLE`) |
+| Service    | Variables                                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL | `DATABASE_URL` (database connection string); `DATABASE_URL_REPLICA` (read-replica connection string, optional)                                                                                             |
+| Redis      | `REDIS_URL`                                                                                                                                                                                                |
+| ClickHouse | `CLICKHOUSE_HOST`, `CLICKHOUSE_HTTP_PORT`, `CLICKHOUSE_TCP_PORT`, `CLICKHOUSE_DATABASE`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`                                                                          |
+| S3         | `SS_STORAGE_TYPE=remote`; `S3_PUBLIC_*` / `S3_PRIVATE_*` (`ENDPOINT`, `REGION`, `BUCKET`, `DOMAIN`, `ACCESS_KEY`, `SECRET_KEY`, `PORT`, `USE_SSL`, `PATH_STYLE`) — bucket configuration for object storage |
 
 :::warning
 
