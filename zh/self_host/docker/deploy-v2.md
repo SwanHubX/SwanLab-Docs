@@ -1,4 +1,4 @@
-# SwanLab Docker-v2 版本私有化部署指引（推荐） <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# SwanLab Docker-v2 版本私有化部署指引（推荐） <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.7.0" />
 
 `Docker-v2` 是 SwanLab 的 Docker Compose 私有化部署方案，相比[旧版单实例方案](./deploy.md)，支持以下特性：
 

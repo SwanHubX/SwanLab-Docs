@@ -1,4 +1,4 @@
-# Deploying with Docker (Legacy) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# Deploying with Docker (Legacy) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.7.0" />
 
 Follow the steps below to deploy self-hosted SwanLab (Community Edition).
 
