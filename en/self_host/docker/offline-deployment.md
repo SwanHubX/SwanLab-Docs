@@ -40,11 +40,11 @@ cd self-hosted/scripts
 | ClickHouse     | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | Time-series database for experiment metrics and logs          |
 | MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-09-07T16-13-09Z` | S3-compatible object storage (media assets and exported logs) |
 | MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-08-13T08-35-41Z`    | MinIO CLI client (bucket initialization, etc.)                |
-| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | Core backend service                                          |
-| swanlab-auth   | `repo.swanlab.cn/self-hosted/swanlab-auth:v3.6.4`                      | Authentication and authorization service                      |
-| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | Experiment metrics ingestion and analytics backend            |
-| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | Frontend chart rendering service                              |
-| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | Web UI frontend                                               |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.7.0`                    | Core backend service                                          |
+| swanlab-auth   | `repo.swanlab.cn/self-hosted/swanlab-auth:v3.7.0`                      | Authentication and authorization service                      |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.7.0`                     | Experiment metrics ingestion and analytics backend            |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.7.0`                     | Frontend chart rendering service                              |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.7.0`                      | Web UI frontend                                               |
 
 ### Docker-legacy
 
@@ -58,10 +58,10 @@ cd self-hosted/scripts
 | Fluent Bit     | `repo.swanlab.cn/self-hosted/fluent-bit:3.1`                           | Log collection and forwarding                                 |
 | MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z` | S3-compatible object storage (media assets and exported logs) |
 | MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-04-08T15-39-49Z`    | MinIO CLI client (bucket initialization, etc.)                |
-| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | Core backend service                                          |
-| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | Experiment metrics ingestion and analytics backend            |
-| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | Frontend chart rendering service                              |
-| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | Web UI frontend                                               |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.7.0`                    | Core backend service                                          |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.7.0`                     | Experiment metrics ingestion and analytics backend            |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.7.0`                     | Frontend chart rendering service                              |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.7.0`                      | Web UI frontend                                               |
 
 ## 3. Load Images
 

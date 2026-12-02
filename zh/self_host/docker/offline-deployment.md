@@ -40,11 +40,11 @@ cd self-hosted/scripts
 | ClickHouse     | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | 实验指标与日志数据库                             |
 | MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-09-07T16-13-09Z` | S3 兼容对象存储（实验媒体资源与导出日志文件）    |
 | MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-08-13T08-35-41Z`    | MinIO 客户端工具（用于初始化存储桶等）           |
-| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | 后端核心服务                                     |
-| swanlab-auth   | `repo.swanlab.cn/self-hosted/swanlab-auth:v3.6.4`                      | 认证与鉴权服务                                   |
-| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | 后端实验指标分析服务                             |
-| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | 前端实验图表渲染组件                             |
-| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | 前端界面                                         |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.7.0`                    | 后端核心服务                                     |
+| swanlab-auth   | `repo.swanlab.cn/self-hosted/swanlab-auth:v3.7.0`                      | 认证与鉴权服务                                   |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.7.0`                     | 后端实验指标分析服务                             |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.7.0`                     | 前端实验图表渲染组件                             |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.7.0`                      | 前端界面                                         |
 
 ### Docker-legacy（旧版）
 
@@ -58,10 +58,10 @@ cd self-hosted/scripts
 | Fluent Bit     | `repo.swanlab.cn/self-hosted/fluent-bit:3.1`                           | 日志采集与转发                                   |
 | MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z` | S3 兼容对象存储（实验媒体资源与导出日志文件）    |
 | MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-04-08T15-39-49Z`    | MinIO 客户端工具（用于初始化存储桶等）           |
-| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | 后端核心服务                                     |
-| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | 后端实验指标分析服务                             |
-| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | 前端实验图表渲染组件                             |
-| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | 前端界面                                         |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.7.0`                    | 后端核心服务                                     |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.7.0`                     | 后端实验指标分析服务                             |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.7.0`                     | 前端实验图表渲染组件                             |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.7.0`                      | 前端界面                                         |
 
 ## 3. 加载镜像
 
