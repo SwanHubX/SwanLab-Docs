@@ -179,9 +179,7 @@ Use SwanLab with your favorite frameworks! Below is our integration list. Submit
 ## Online Support
 
 - **[GitHub Issues](https://github.com/SwanHubX/SwanLab/issues)**: Report bugs or issues.
-- **Email Support**:
-  - <contact@swanlab.cn>
-  - <liuchang@emotionmachine.cn>
+- **Contact Us**: <contact@swanlab.cn>
 - **WeChat & Lark Groups**: See [Online Support](../community/online-support.md).
 - **WeChat Official Account**:
 
