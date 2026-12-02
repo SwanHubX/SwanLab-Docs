@@ -38,13 +38,22 @@ cd self-hosted/docker-v2
 
 按提示确认数据目录与端口，并为每项数据服务选择 **「本机容器」** 或 **「外部实例」**；全部回车表示默认使用本机容器。
 
-| 参数              | 默认值      | 说明                                                                          |
-| ----------------- | ----------- | ----------------------------------------------------------------------------- |
-| `[运行目录]`      | `./swanlab` | 第一个位置参数，存放 `.env`、`docker-compose.yaml` 等运行文件的目录           |
-| `-d <PATH>`       | `./data`    | 数据目录，可填相对运行目录的路径或绝对路径                                    |
-| `-p <PORT>`       | `8000`      | 对外暴露的网关端口                                                            |
-| `-s`              | 关闭        | 跳过全部交互，数据服务均使用本机容器（需外部实例请安装后执行 `configure.sh`） |
-| `-o`、`--offline` | 关闭        | 离线模式：跳过镜像拉取，仅校验本地镜像是否齐备                                |
+| 参数                      | 默认值      | 说明                                                                                          |
+| ------------------------- | ----------- | --------------------------------------------------------------------------------------------- |
+| `[运行目录]`              | `./swanlab` | 第一个位置参数，存放 `.env`、`docker-compose.yaml` 等运行文件的目录                           |
+| `-d <PATH>`               | `./data`    | 数据目录，可填相对运行目录的路径或绝对路径                                                    |
+| `-p <PORT>`               | `8000`      | 对外暴露的网关端口                                                                            |
+| `-s`                      | 关闭        | 跳过全部交互，数据服务均使用本机容器（需外部实例请安装后执行 `configure.sh`）                 |
+| `-e`、`--env-file <FILE>` | 自动识别    | 指定安装使用的 `.env` 文件；不指定时若存在 `docker-v2/.env` 则自动使用，否则用 `.env.example` |
+| `-o`、`--offline`         | 关闭        | 离线模式：跳过镜像拉取，仅校验本地镜像是否齐备                                                |
+
+如需在安装前修改默认配置（如端口、数据路径、副本数、`VECTOR_BUFFER_MAX_SIZE` 或外接数据库等），可先在 `docker-v2/` 目录下复制模板并修改后再安装。脚本会自动读取该 `.env` 并跳过交互，安装完成后将其移入运行目录（只保留运行目录这一份）：
+
+```bash
+cp .env.example .env
+# 按需编辑 .env 后执行安装
+./install.sh
+```
 
 脚本依次完成：环境检查、生成数据层随机密码、写入 `.env`、拉取镜像、启动服务、健康检查。数据库表结构由一次性容器 `server-migrate` 在业务服务启动前完成。
 
@@ -80,19 +89,20 @@ swanlab/
 
 主要配置保存在运行目录的 `.env`。修改业务副本数、端口等变量后，在运行目录执行 `docker compose up -d` 生效；`VECTOR_REPLICAS` 为特例，需通过 `configure.sh` 重新生成（见 [6.3](#_6-3-调整-vector-实例数)）。调整 `DATA_PATH` 前请先迁移数据目录。
 
-| 变量                 | 默认值   | 说明                                                                        |
-| -------------------- | -------- | --------------------------------------------------------------------------- |
-| `SWANLAB_VERSION`    | 当前版本 | 业务镜像版本号，升级时自动同步                                              |
-| `EXPOSE_PORT`        | `8000`   | 网关暴露端口                                                                |
-| `DATA_PATH`          | `./data` | 数据目录，可填相对运行目录的路径或绝对路径                                  |
-| `PUBLIC_HOST`        | 空       | 外层反代 / HTTPS 访问域名，如 `https://swanlab.example.com`（不含末尾 `/`） |
-| `SERVER_REPLICAS`    | `2`      | `swanlab-server` 副本数                                                     |
-| `AUTH_REPLICAS`      | `2`      | `swanlab-auth` 副本数                                                       |
-| `HOUSE_REPLICAS`     | `2`      | `swanlab-house` 副本数                                                      |
-| `NEXT_REPLICAS`      | `2`      | `swanlab-next` 副本数                                                       |
-| `CLOUD_REPLICAS`     | `1`      | `swanlab-cloud` 副本数                                                      |
-| `VECTOR_REPLICAS`    | `1`      | Vector 实例数；修改后需通过 `configure.sh` 重新生成，仅改此处不生效         |
-| `DOCKER_SOCKET_PATH` | 自动探测 | Docker Socket 路径，兼容标准 Docker / Rootless / OrbStack                   |
+| 变量                     | 默认值        | 说明                                                                           |
+| ------------------------ | ------------- | ------------------------------------------------------------------------------ |
+| `SWANLAB_VERSION`        | 当前版本      | 业务镜像版本号，升级时自动同步                                                 |
+| `EXPOSE_PORT`            | `8000`        | 网关暴露端口                                                                   |
+| `DATA_PATH`              | `./data`      | 数据目录，可填相对运行目录的路径或绝对路径                                     |
+| `PUBLIC_HOST`            | 空            | 外层反代 / HTTPS 访问域名，如 `https://swanlab.example.com`（不含末尾 `/`）    |
+| `SERVER_REPLICAS`        | `2`           | `swanlab-server` 副本数                                                        |
+| `AUTH_REPLICAS`          | `2`           | `swanlab-auth` 副本数                                                          |
+| `HOUSE_REPLICAS`         | `2`           | `swanlab-house` 副本数                                                         |
+| `NEXT_REPLICAS`          | `2`           | `swanlab-next` 副本数                                                          |
+| `CLOUD_REPLICAS`         | `1`           | `swanlab-cloud` 副本数                                                         |
+| `VECTOR_REPLICAS`        | `1`           | Vector 实例数；修改后需通过 `configure.sh` 重新生成，仅改此处不生效            |
+| `VECTOR_BUFFER_MAX_SIZE` | `10737418240` | 单个 ClickHouse sink 的磁盘缓冲上限（字节，默认 10 GiB；每个实例含 4 个 sink） |
+| `DOCKER_SOCKET_PATH`     | 自动探测      | Docker Socket 路径，兼容标准 Docker / Rootless / OrbStack（留空自动探测）      |
 
 ## 3. 升级与回滚
 

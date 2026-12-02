@@ -38,13 +38,22 @@ cd self-hosted/docker-v2
 
 Follow the prompts to confirm the data directory and port, then choose between a **local container** and an **external instance** for each data service. Press Enter through all prompts to use local containers by default.
 
-| Option            | Default     | Description                                                                                                           |
-| ----------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
-| `[RUNTIME_DIR]`   | `./swanlab` | First positional argument; directory where `.env`, `docker-compose.yaml`, and other runtime files are generated       |
-| `-d <PATH>`       | `./data`    | Data directory (relative to the runtime directory or an absolute path)                                                |
-| `-p <PORT>`       | `8000`      | Externally exposed gateway port                                                                                       |
-| `-s`              | Off         | Non-interactive mode; uses local containers for all data services (run `configure.sh` later to connect external ones) |
-| `-o`, `--offline` | Off         | Offline mode; skips pulling images and verifies that required images already exist locally                            |
+| Option                    | Default     | Description                                                                                                           |
+| ------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| `[RUNTIME_DIR]`           | `./swanlab` | First positional argument; directory where `.env`, `docker-compose.yaml`, and other runtime files are generated       |
+| `-d <PATH>`               | `./data`    | Data directory (relative to the runtime directory or an absolute path)                                                |
+| `-p <PORT>`               | `8000`      | Externally exposed gateway port                                                                                       |
+| `-s`                      | Off         | Non-interactive mode; uses local containers for all data services (run `configure.sh` later to connect external ones) |
+| `-e`, `--env-file <FILE>` | Auto        | Custom `.env` file for installation; uses `docker-v2/.env` if present, otherwise `.env.example`                       |
+| `-o`, `--offline`         | Off         | Offline mode; skips pulling images and verifies that required images already exist locally                            |
+
+To customize defaults before installing (such as port, data path, replica counts, `VECTOR_BUFFER_MAX_SIZE`, or external databases), copy the template in `docker-v2/` and edit it first. The installer picks up `.env` automatically (skipping prompts) and moves it into the runtime directory once done, keeping a single `.env`:
+
+```bash
+cp .env.example .env
+# Edit .env as needed, then run:
+./install.sh
+```
 
 The script runs environment checks, generates random credentials for data services, writes `.env`, pulls images, starts the stack, and runs health checks. Database schema migrations are executed automatically by a one-off `server-migrate` container before application services start.
 
@@ -80,19 +89,20 @@ swanlab/
 
 Core configuration lives in `<PATH_TO_SWANLAB>/.env`. After changing service replica counts, ports, or other settings, run `docker compose up -d` inside the runtime directory to apply them. `VECTOR_REPLICAS` is an exception and must be changed via `configure.sh` (see [6.3 Scaling Vector Instances](#_6-3-scaling-vector-instances)). If you change `DATA_PATH`, move your existing data directory first.
 
-| Variable             | Default         | Description                                                                                           |
-| -------------------- | --------------- | ----------------------------------------------------------------------------------------------------- |
-| `SWANLAB_VERSION`    | Current release | Application image tag; updated automatically during upgrades                                          |
-| `EXPOSE_PORT`        | `8000`          | Exposed gateway port                                                                                  |
-| `DATA_PATH`          | `./data`        | Data directory (relative to the runtime directory or an absolute path)                                |
-| `PUBLIC_HOST`        | Empty           | External URL when behind an HTTPS/reverse proxy, e.g. `https://swanlab.example.com` (no trailing `/`) |
-| `SERVER_REPLICAS`    | `2`             | Number of `swanlab-server` replicas                                                                   |
-| `AUTH_REPLICAS`      | `2`             | Number of `swanlab-auth` replicas                                                                     |
-| `HOUSE_REPLICAS`     | `2`             | Number of `swanlab-house` replicas                                                                    |
-| `NEXT_REPLICAS`      | `2`             | Number of `swanlab-next` replicas                                                                     |
-| `CLOUD_REPLICAS`     | `1`             | Number of `swanlab-cloud` replicas                                                                    |
-| `VECTOR_REPLICAS`    | `1`             | Number of Vector instances; must be applied via `configure.sh` (editing `.env` alone has no effect)   |
-| `DOCKER_SOCKET_PATH` | Auto-detected   | Path to the Docker socket; supports standard Docker, Rootless Docker, and OrbStack                    |
+| Variable                 | Default         | Description                                                                                            |
+| ------------------------ | --------------- | ------------------------------------------------------------------------------------------------------ |
+| `SWANLAB_VERSION`        | Current release | Application image tag; updated automatically during upgrades                                           |
+| `EXPOSE_PORT`            | `8000`          | Exposed gateway port                                                                                   |
+| `DATA_PATH`              | `./data`        | Data directory (relative to the runtime directory or an absolute path)                                 |
+| `PUBLIC_HOST`            | Empty           | External URL when behind an HTTPS/reverse proxy, e.g. `https://swanlab.example.com` (no trailing `/`)  |
+| `SERVER_REPLICAS`        | `2`             | Number of `swanlab-server` replicas                                                                    |
+| `AUTH_REPLICAS`          | `2`             | Number of `swanlab-auth` replicas                                                                      |
+| `HOUSE_REPLICAS`         | `2`             | Number of `swanlab-house` replicas                                                                     |
+| `NEXT_REPLICAS`          | `2`             | Number of `swanlab-next` replicas                                                                      |
+| `CLOUD_REPLICAS`         | `1`             | Number of `swanlab-cloud` replicas                                                                     |
+| `VECTOR_REPLICAS`        | `1`             | Number of Vector instances; must be applied via `configure.sh` (editing `.env` alone has no effect)    |
+| `VECTOR_BUFFER_MAX_SIZE` | `10737418240`   | Disk buffer limit per ClickHouse sink in bytes (10 GiB default; 4 sinks per Vector instance)           |
+| `DOCKER_SOCKET_PATH`     | Auto-detected   | Path to the Docker socket; auto-detected when empty (supports standard Docker, Rootless, and OrbStack) |
 
 ## 3. Upgrading & Rollback
 
