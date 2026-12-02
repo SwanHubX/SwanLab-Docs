@@ -90,7 +90,7 @@ export const en = defineConfig({
           {
             text: "Docker",
             items: [
-              { text: "Quick Start", link: "/en/self_host/docker/deploy" },
+              { text: "Quick Start", link: "/en/self_host/docker/deploy-v2" },
               { text: "FAQ", link: "/en/self_host/docker/faq" },
             ],
           },
@@ -615,7 +615,8 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
           text: "Docker deployment",
           collapsed: true,
           items: [
-            { text: "Quick Start", link: "docker/deploy" },
+            { text: "Quick Start (Recommended)", link: "docker/deploy-v2" },
+            { text: "Quick Start (Legacy)", link: "docker/deploy" },
             { text: "Offline Deployment", link: "docker/offline-deployment" },
             {
               text: "Migration from Docker to Kubernetes",

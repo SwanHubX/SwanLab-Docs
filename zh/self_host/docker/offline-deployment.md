@@ -2,195 +2,78 @@
 
 > [!NOTE]
 >
-> 该教程适用于将 SwanLab 私有化部署在无法联网的服务器上。
+> 本页介绍如何在无法联网的环境中拉取并加载 SwanLab 镜像。安装与升级请参考对应的部署文档。
 
-## 部署流程
+## 1. 拉取镜像
 
-### 1. 下载镜像
-
-由于私有化版 [SwanLab](https://github.com/SwanHubX/self-hosted) 基于 Docker 部署，因此我们需要先在一台联网的机器上提前下载好所有镜像。
-
-> [!NOTE]
->
-> 注意需要在相同 CPU 架构的服务器上下载镜像。比如你的服务器为 AMD64 架构，那么也需要在 AMD64 架构的服务器上拉取镜像，不能在 MacBook 这类采用 ARM64 架构的电脑上下载镜像。
-
-找到一台联网的电脑，确保其安装有 [Docker](https://docs.docker.com/engine/install/)，然后执行 [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh) 脚本下载镜像包。执行完成后会得到一个 `swanlab_images.tar` 的压缩包。
-
-::: details pull-images.sh 脚本详情
-
-```shell
-#!/bin/bash
-
-# 定义要下载的镜像列表
-images=(
-  "repo.swanlab.cn/self-hosted/traefik:v3.1"
-  "repo.swanlab.cn/self-hosted/postgres:16.1"
-  "repo.swanlab.cn/self-hosted/redis-stack:7.2.0-v15"
-  "repo.swanlab.cn/self-hosted/clickhouse-server:24.3"
-  "repo.swanlab.cn/self-hosted/logrotate:1.0"
-  "repo.swanlab.cn/self-hosted/fluent-bit:3.1"
-  "repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z"
-  "repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-04-08T15-39-49Z"
-  "repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4"
-  "repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4"
-  "repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4"
-  "repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4"
-)
-
-# 下载镜像
-for image in "${images[@]}"; do
-  docker pull "$image"
-done
-
-# 保存镜像到文件
-echo "正在打包所有镜像到 swanlab_images.tar..."
-docker save -o ./swanlab_images.tar "${images[@]}"
-
-echo "所有镜像都打包至 swanlab_images.tar，可直接上传该文件到目标服务器!"
-```
-
-:::
-
-### 2. 上传镜像到目标服务器
-
-可以使用 [sftp](https://www.ssh.com/academy/ssh/sftp-ssh-file-transfer-protocol) 等命令。例如：
-
-- 首先连接到服务器
+在联网机器上执行 [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh)。脚本包含 Docker-v2 与 Docker-legacy 两套镜像清单，用 `--v2` 选择要拉取的版本：
 
 ```bash
-$ sftp username@remote_host
+cd self-hosted/scripts
+
+# Docker-v2（推荐）
+./pull-images.sh --v2 --save
+
+# Docker-legacy（旧版）
+./pull-images.sh --save
 ```
 
-- 上传文件
+| 参数     | 说明                                                        |
+| -------- | ----------------------------------------------------------- |
+| `--v2`   | 拉取 Docker-v2 镜像；不加 `--v2` 时默认拉取旧版 Docker 镜像 |
+| `--save` | 拉取后打包为 `swanlab_images.tar`                           |
+| `--list` | 只打印镜像清单，不执行拉取                                  |
+
+> 需要在相同 CPU 架构的机器上打包镜像。例如目标服务器为 AMD64，则不要在 ARM64 的笔记本上打包。
+
+## 2. 镜像清单
+
+### Docker-v2（推荐）
+
+| 组件           | 镜像                                                                   | 说明                                             |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
+| Traefik        | `repo.swanlab.cn/public/traefik:3.6`                                   | 反向代理 / 网关入口                              |
+| Identify       | `repo.swanlab.cn/public/swanlab-helper/identify:v2.1`                  | 网关鉴权辅助镜像                                 |
+| Vector         | `repo.swanlab.cn/public/vector:0.61.0-debian`                          | 指标缓冲与转发                                   |
+| PostgreSQL     | `repo.swanlab.cn/self-hosted/postgres:16.1`                            | PostgreSQL关系型数据库（用户、项目、实验元数据） |
+| Redis          | `repo.swanlab.cn/self-hosted/redis-stack:7.4.0-v8`                     | 缓存与会话存储                                   |
+| ClickHouse     | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | 实验指标与日志数据库                             |
+| MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-09-07T16-13-09Z` | S3 兼容对象存储（实验媒体资源与导出日志文件）    |
+| MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-08-13T08-35-41Z`    | MinIO 客户端工具（用于初始化存储桶等）           |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | 后端核心服务                                     |
+| swanlab-auth   | `repo.swanlab.cn/self-hosted/swanlab-auth:v3.6.4`                      | 认证与鉴权服务                                   |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | 后端实验指标分析服务                             |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | 前端实验图表渲染组件                             |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | 前端界面                                         |
+
+### Docker-legacy（旧版）
+
+| 组件           | 镜像                                                                   | 说明                                             |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
+| Traefik        | `repo.swanlab.cn/self-hosted/traefik:v3.1`                             | 反向代理 / 网关入口                              |
+| PostgreSQL     | `repo.swanlab.cn/self-hosted/postgres:16.1`                            | PostgreSQL关系型数据库（用户、项目、实验元数据） |
+| Redis          | `repo.swanlab.cn/self-hosted/redis-stack:7.2.0-v15`                    | 缓存与会话存储                                   |
+| ClickHouse     | `repo.swanlab.cn/self-hosted/clickhouse-server:24.3`                   | 实验指标与日志数据库                             |
+| logrotate      | `repo.swanlab.cn/self-hosted/logrotate:1.0`                            | 容器日志轮转                                     |
+| Fluent Bit     | `repo.swanlab.cn/self-hosted/fluent-bit:3.1`                           | 日志采集与转发                                   |
+| MinIO          | `repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z` | S3 兼容对象存储（实验媒体资源与导出日志文件）    |
+| MinIO MC       | `repo.swanlab.cn/self-hosted/minio/mc:RELEASE.2025-04-08T15-39-49Z`    | MinIO 客户端工具（用于初始化存储桶等）           |
+| swanlab-server | `repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4`                    | 后端核心服务                                     |
+| swanlab-house  | `repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4`                     | 后端实验指标分析服务                             |
+| swanlab-cloud  | `repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4`                     | 前端实验图表渲染组件                             |
+| swanlab-next   | `repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4`                      | 前端界面                                         |
+
+## 3. 加载镜像
+
+将 `self-hosted` 仓库与 `swanlab_images.tar` 上传到目标服务器（可使用 `scp` / `sftp`），然后加载镜像：
 
 ```bash
-> put swanlab_images.tar swanlab_images.tar
+docker load -i swanlab_images.tar
 ```
 
-> [!TIP]
->
-> 借助 [Termius](https://termius.com/) 这类 SSH 工具可以更方便地向服务器上传下载文件
+加载完成后，按使用的方案继续安装：
 
-### 3. 加载镜像
+- [Docker 多副本部署与运维（Docker-v2）](./deploy-v2.md)
+- [使用 Docker 进行部署（旧版）](./deploy.md)
 
-> [!NOTE]
->
-> 需求确保服务器上安装有 [Docker](https://docs.docker.com/engine/install/)
-
-将镜像上传到目标服务器之后，需要加载镜像，命令如下：
-
-```bash
-$ docker load -i swanlab_images.tar
-```
-
-等待加载成功后，可以通过命令 `docker images` 查看镜像列表。
-
-```bash
-(base) root@swanlab:~# docker images
-REPOSITORY                                              TAG                            IMAGE ID       CREATED         SIZE
-repo.swanlab.cn/self-hosted/swanlab-server              v3.3.0                         a2b992161a68   8 days ago      1.46GB
-repo.swanlab.cn/self-hosted/swanlab-next                v3.3.0                         7a33e5b1afc5   3 weeks ago     265MB
-repo.swanlab.cn/self-hosted/swanlab-cloud               v3.3.0                         0bc15f138d79   3 weeks ago     53.3MB
-repo.swanlab.cn/self-hosted/swanlab-house               v3.3.0                         007b252f5b6c   3 weeks ago     48.5MB
-repo.swanlab.cn/self-hosted/minio/mc                    RELEASE.2025-04-08T15-39-49Z   f33e36a42eec   5 weeks ago     84.1MB
-repo.swanlab.cn/self-hosted/clickhouse-server           24.3                           6ffc1e932ef1   2 months ago    942MB
-repo.swanlab.cn/self-hosted/fluent-bit                  3.1                            97e65b999a4d   2 months ago    84.9MB
-repo.swanlab.cn/self-hosted/traefik                     v3.1                           0f62db80c71d   2 months ago    190MB
-repo.swanlab.cn/self-hosted/minio/minio                 RELEASE.2025-02-28T09-55-16Z   377fe6127f60   2 months ago    180MB
-repo.swanlab.cn/self-hosted/redis-stack                 7.2.0-v15                      110cc99f3057   3 months ago    520MB
-repo.swanlab.cn/self-hosted/postgres                    16.1                           86414087c100   16 months ago   425MB
-repo.swanlab.cn/self-hosted/logrotate                   1.0                            e07b32a4bfda   6 years ago     45.6MB
-```
-
-### 4. 安装 SwanLab 服务
-
-在完成镜像载入之后，需要使用安装脚本完成服务安装并启动。
-
-首先在一台有网络的计算机上，使用 Git 克隆仓库到本地目录：
-
-```bash
-$ git clone https://github.com/SwanHubX/self-hosted.git
-```
-
-然后，将 `self-hosted` 文件夹上传到目标服务器。
-
----
-
-在目标服务器，进入 `self-hosted` 目录，执行脚本 `./docker/install.sh` 用于安装，安装成功会看到以下标志：
-
-```bash
-$ ./docker/install.sh
-
-...
-   _____                    _           _
-  / ____|                  | |         | |
- | (_____      ____ _ _ __ | |     __ _| |__
-  \___ \ \ /\ / / _` | '_ \| |    / _` | '_ \
-  ____) \ V  V / (_| | | | | |___| (_| | |_) |
- |_____/ \_/\_/ \__,_|_| |_|______\__,_|_.__/
-
- Self-Hosted Docker v3.6.4 - @SwanLab
-
-🎉 Wow, the installation is complete. Everything is perfect.
-🥰 Congratulations, self-hosted SwanLab can be accessed using {IP}:8000
-```
-
-> [!TIP]
->
-> 默认脚本使用的镜像源在中国，所以中国地区不需要担心网络问题
->
-> 如果你需要使用 [DockerHub](https://hub.docker.com/) 作为镜像源，可以使用下面的脚本进行安装：
->
-> ```bash
-> $ ./docker/install-dockerhub.sh
-> ```
-
-脚本执行成功后，将会在当前目录下创建一个 `swanlab/` 目录，并在目录下生成两个文件：
-
-- `docker-compose.yaml`：用于 Docker Compose 的配置文件
-- `.env`：对应的密钥文件，保存数据库对应的初始化密码
-
-在 `swanlab` 目录下执行 `docker compose ps -a` 可以查看所有容器的运行状态：
-
-```bash
-$ docker compose ps -a
-NAME                 IMAGE                                                                   COMMAND                  SERVICE          CREATED          STATUS                    PORTS
-swanlab-clickhouse   repo.swanlab.cn/self-hosted/clickhouse-server:24.3                       "/entrypoint.sh"         clickhouse       22 minutes ago   Up 22 minutes (healthy)   8123/tcp, 9000/tcp, 9009/tcp
-swanlab-cloud        repo.swanlab.cn/self-hosted/swanlab-cloud:v3.6.4                         "/docker-entrypoint.…"   swanlab-cloud    22 minutes ago   Up 21 minutes             80/tcp
-swanlab-fluentbit    repo.swanlab.cn/self-hosted/fluent-bit:3.1                               "/fluent-bit/bin/flu…"   fluent-bit       22 minutes ago   Up 22 minutes             2020/tcp
-swanlab-house        repo.swanlab.cn/self-hosted/swanlab-house:v3.6.4                         "./app"                  swanlab-house    22 minutes ago   Up 21 minutes (healthy)   3000/tcp
-swanlab-logrotate    repo.swanlab.cn/self-hosted/logrotate:1.0                                "/sbin/tini -- /usr/…"   logrotate        22 minutes ago   Up 22 minutes
-swanlab-minio        repo.swanlab.cn/self-hosted/minio/minio:RELEASE.2025-02-28T09-55-16Z     "/usr/bin/docker-ent…"   minio            22 minutes ago   Up 22 minutes (healthy)   9000/tcp
-swanlab-next         repo.swanlab.cn/self-hosted/swanlab-next:v3.6.4                          "docker-entrypoint.s…"   swanlab-next     22 minutes ago   Up 21 minutes             3000/tcp
-swanlab-postgres     repo.swanlab.cn/self-hosted/postgres:16.1                                "docker-entrypoint.s…"   postgres         22 minutes ago   Up 22 minutes (healthy)   5432/tcp
-swanlab-redis        repo.swanlab.cn/self-hosted/redis-stack:7.2.0-v15                        "/entrypoint.sh"         redis            22 minutes ago   Up 22 minutes (healthy)   6379/tcp
-swanlab-server       repo.swanlab.cn/self-hosted/swanlab-server:v3.6.4                        "docker-entrypoint.s…"   swanlab-server   22 minutes ago   Up 21 minutes (healthy)   3000/tcp
-swanlab-traefik      repo.swanlab.cn/self-hosted/traefik:v3.1                                 "/entrypoint.sh trae…"   traefik          22 minutes ago   Up 22 minutes (healthy)   0.0.0.0:8000->80/tcp, [::]:8000->80/tcp
-```
-
-通过执行 `docker compose logs <container_name>` 可以查看每个容器的日志。
-
-### 5. 访问 SwanLab
-
-安装成功后，可以通过 `http://localhost:8000` （默认端口为8000）直接打开网站。第一次打开需要激活主账户，流程见[文档](./deploy.md#_3-激活主账号)。
-
-### 6. 升级 SwanLab
-
-如果你希望升级私有化部署版，那么回到联网的机器上，同步github上最新的`self-hosted`仓库，然后执行升级脚本：
-
-```bash
-$ ./docker/upgrade.sh
-```
-
-将升级后的镜像导出到目标服务器，载入镜像以覆盖之前的镜像。
-
-同时，将新同步的`self-hosted` 文件夹也上传到目标服务器（⚠️注意：不要覆盖存储原先私有化部署数据的文件夹）。
-
-然后在离线机器上，进入`self-hosted`目录，执行`./docker/upgrade.sh`进行升级。
-
-```bash
-cd self-hosted
-./docker/upgrade.sh
-```
-
-脚本运行完成后即完成升级。
+> 离线升级同样先拉取新版本镜像并加载，再执行对应部署文档中的升级步骤。

@@ -102,7 +102,7 @@ export const zh = defineConfig({
           {
             text: "Docker",
             items: [
-              { text: "快速开始", link: "/self_host/docker/deploy" },
+              { text: "快速开始", link: "/self_host/docker/deploy-v2" },
               { text: "常见问题", link: "/self_host/docker/faq" },
             ],
           },
@@ -672,7 +672,8 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
           text: "使用 Docker部署",
           collapsed: true,
           items: [
-            { text: "快速开始", link: "docker/deploy" },
+            { text: "快速开始（推荐）", link: "docker/deploy-v2" },
+            { text: "快速开始（旧版）", link: "docker/deploy" },
             { text: "纯离线环境部署", link: "docker/offline-deployment" },
             { text: "从Docker迁移至K8S", link: "docker/migration-docker-kubernetes" },
             { text: "常见问题", link: "docker/faq" },
