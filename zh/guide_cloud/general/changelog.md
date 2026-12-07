@@ -1,8 +1,14 @@
-# ⚡️更新日志
+# 🔌 SDK 更新日志
+
+<ReleaseTabs />
 
 ::: warning 更新指南
 升级到最新版：`pip install -U swanlab`  
 Github: https://github.com/SwanHubX/SwanLab
+:::
+
+::: tip 更新范围
+本页记录 SDK 的 API 与行为变更；SwanLab 应用的功能更新见 [发布说明](./releasenotes.md)。
 :::
 
 ## v0.10.6 - 2026.11.18

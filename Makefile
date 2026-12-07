@@ -2,8 +2,8 @@ APP_VERSION_FILE := APP_VERSION
 APP_VERSION := $(shell cat $(APP_VERSION_FILE) | tr -d '[:space:]')
 
 # Docs files containing hardcoded SwanLab app version
-DOC_FILES_ZH := zh/self_host/docker/deploy.md zh/self_host/docker/deploy-v2.md zh/self_host/docker/offline-deployment.md zh/self_host/kubernetes/deploy.md
-DOC_FILES_EN := en/self_host/docker/deploy.md en/self_host/docker/deploy-v2.md en/self_host/docker/offline-deployment.md en/self_host/kubernetes/deploy.md
+DOC_FILES_ZH := zh/self_host/docker/deploy.md zh/self_host/docker/deploy-v2.md zh/self_host/docker/offline-deployment.md zh/self_host/kubernetes/deploy.md zh/guide_cloud/general/releasenotes.md
+DOC_FILES_EN := en/self_host/docker/deploy.md en/self_host/docker/deploy-v2.md en/self_host/docker/offline-deployment.md en/self_host/kubernetes/deploy.md en/guide_cloud/general/releasenotes.md
 DOC_FILES := $(DOC_FILES_ZH) $(DOC_FILES_EN)
 
 .PHONY: bump-version verify-version
