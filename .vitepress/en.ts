@@ -204,7 +204,7 @@ function sidebarGuideCloud(): SidebarItemEx[] {
       ],
     },
     {
-      text: "Version Updates",
+      text: "Release Updates",
       items: [
         { text: "Changelog", link: "general/changelog" },
         {
