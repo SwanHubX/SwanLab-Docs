@@ -225,6 +225,38 @@ export const zh = defineConfig({
   },
 });
 
+const releaseUpdatesSection: DefaultTheme.SidebarItem = {
+  text: "版本更新",
+  base: "/guide_cloud/",
+  items: [
+    { text: "更新日志", link: "general/changelog" },
+    {
+      text: "发行说明",
+      link: "general/release-notes/",
+      collapsed: true,
+      items: [
+        { text: "v3.7.0-2026.12.02", link: "general/release-notes/v3.7.0" },
+        { text: "v3.6.4-2026.11.18", link: "general/release-notes/v3.6.4" },
+        { text: "v3.6.0-2026.11.11", link: "general/release-notes/v3.6.0" },
+        { text: "v3.5.0-2026.10.13", link: "general/release-notes/v3.5.0" },
+        { text: "v3.4.0-2026.09.17", link: "general/release-notes/v3.4.0" },
+        { text: "v3.3.0-2026.09.01", link: "general/release-notes/v3.3.0" },
+        { text: "v3.2.0-2026.08.24", link: "general/release-notes/v3.2.0" },
+        { text: "v3.1.1-2026.08.04", link: "general/release-notes/v3.1.1" },
+        { text: "v3.1.0-2026.07.29", link: "general/release-notes/v3.1.0" },
+        { text: "v3.0.0-2026.07.21", link: "general/release-notes/v3.0.0" },
+        { text: "v2.9.1-2026.07.07", link: "general/release-notes/v2.9.1" },
+        { text: "v2.9.0-2026.06.29", link: "general/release-notes/v2.9.0" },
+        { text: "v2.8.1-2026.06.16", link: "general/release-notes/v2.8.1" },
+        { text: "v2.8.0-2026.05.29", link: "general/release-notes/v2.8.0" },
+        { text: "v2.7.5-2026.05.18", link: "general/release-notes/v2.7.5" },
+        { text: "v2.7.4-2026.04.28", link: "general/release-notes/v2.7.4" },
+        { text: "v2.7.3-2026.04.09", link: "general/release-notes/v2.7.3" },
+      ],
+    },
+  ],
+};
+
 function sidebarGuideCloud(): DefaultTheme.SidebarItem[] {
   return [
     {
@@ -236,36 +268,7 @@ function sidebarGuideCloud(): DefaultTheme.SidebarItem[] {
         { text: "团队使用", link: "general/organization" },
       ],
     },
-    {
-      text: "版本更新",
-      items: [
-        { text: "更新日志", link: "general/changelog" },
-        {
-          text: "发行说明",
-          link: "general/release-notes/",
-          collapsed: true,
-          items: [
-            { text: "v3.7.0-2026.12.02", link: "general/release-notes/v3.7.0" },
-            { text: "v3.6.4-2026.11.18", link: "general/release-notes/v3.6.4" },
-            { text: "v3.6.0-2026.11.11", link: "general/release-notes/v3.6.0" },
-            { text: "v3.5.0-2026.10.13", link: "general/release-notes/v3.5.0" },
-            { text: "v3.4.0-2026.09.17", link: "general/release-notes/v3.4.0" },
-            { text: "v3.3.0-2026.09.01", link: "general/release-notes/v3.3.0" },
-            { text: "v3.2.0-2026.08.24", link: "general/release-notes/v3.2.0" },
-            { text: "v3.1.1-2026.08.04", link: "general/release-notes/v3.1.1" },
-            { text: "v3.1.0-2026.07.29", link: "general/release-notes/v3.1.0" },
-            { text: "v3.0.0-2026.07.21", link: "general/release-notes/v3.0.0" },
-            { text: "v2.9.1-2026.07.07", link: "general/release-notes/v2.9.1" },
-            { text: "v2.9.0-2026.06.29", link: "general/release-notes/v2.9.0" },
-            { text: "v2.8.1-2026.06.16", link: "general/release-notes/v2.8.1" },
-            { text: "v2.8.0-2026.05.29", link: "general/release-notes/v2.8.0" },
-            { text: "v2.7.5-2026.05.18", link: "general/release-notes/v2.7.5" },
-            { text: "v2.7.4-2026.04.28", link: "general/release-notes/v2.7.4" },
-            { text: "v2.7.3-2026.04.09", link: "general/release-notes/v2.7.3" },
-          ],
-        },
-      ],
-    },
+    releaseUpdatesSection,
     {
       text: "📚 实验记录与分析",
       // collapsed: false,
@@ -719,6 +722,7 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
         { text: "团队/企业版", link: "enterprise-version" },
       ],
     },
+    releaseUpdatesSection,
   ];
 }
 

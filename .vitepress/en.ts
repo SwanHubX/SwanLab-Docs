@@ -191,6 +191,38 @@ export const en = defineConfig({
   },
 });
 
+const releaseUpdatesSection: DefaultTheme.SidebarItem = {
+  text: "Release Updates",
+  base: "/en/guide_cloud/",
+  items: [
+    { text: "Changelog", link: "general/changelog" },
+    {
+      text: "Release Notes",
+      link: "general/release-notes/",
+      collapsed: true,
+      items: [
+        { text: "v3.7.0-2026.12.02", link: "general/release-notes/v3.7.0" },
+        { text: "v3.6.4-2026.11.18", link: "general/release-notes/v3.6.4" },
+        { text: "v3.6.0-2026.11.11", link: "general/release-notes/v3.6.0" },
+        { text: "v3.5.0-2026.10.13", link: "general/release-notes/v3.5.0" },
+        { text: "v3.4.0-2026.09.17", link: "general/release-notes/v3.4.0" },
+        { text: "v3.3.0-2026.09.01", link: "general/release-notes/v3.3.0" },
+        { text: "v3.2.0-2026.08.24", link: "general/release-notes/v3.2.0" },
+        { text: "v3.1.1-2026.08.04", link: "general/release-notes/v3.1.1" },
+        { text: "v3.1.0-2026.07.29", link: "general/release-notes/v3.1.0" },
+        { text: "v3.0.0-2026.07.21", link: "general/release-notes/v3.0.0" },
+        { text: "v2.9.1-2026.07.07", link: "general/release-notes/v2.9.1" },
+        { text: "v2.9.0-2026.06.29", link: "general/release-notes/v2.9.0" },
+        { text: "v2.8.1-2026.06.16", link: "general/release-notes/v2.8.1" },
+        { text: "v2.8.0-2026.05.29", link: "general/release-notes/v2.8.0" },
+        { text: "v2.7.5-2026.05.18", link: "general/release-notes/v2.7.5" },
+        { text: "v2.7.4-2026.04.28", link: "general/release-notes/v2.7.4" },
+        { text: "v2.7.3-2026.04.09", link: "general/release-notes/v2.7.3" },
+      ],
+    },
+  ],
+};
+
 function sidebarGuideCloud(): SidebarItemEx[] {
   return [
     {
@@ -203,18 +235,7 @@ function sidebarGuideCloud(): SidebarItemEx[] {
         { text: "🔥 Mobile SwanLab", link: "general/app" },
       ],
     },
-    {
-      text: "Release Updates",
-      items: [
-        { text: "Changelog", link: "general/changelog" },
-        {
-          text: "Release Notes",
-          link: "general/release-notes/",
-          collapsed: true,
-          items: [{ text: "v3.7.0-2026.12.02", link: "general/release-notes/v3.7.0" }],
-        },
-      ],
-    },
+    releaseUpdatesSection,
     {
       text: "📚 Experiment Tracking",
       // collapsed: false,
@@ -639,5 +660,6 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
         { text: "Team/Enterprise", link: "enterprise-version" },
       ],
     },
+    releaseUpdatesSection,
   ];
 }
