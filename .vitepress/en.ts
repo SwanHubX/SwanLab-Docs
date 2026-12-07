@@ -191,10 +191,10 @@ export const en = defineConfig({
   },
 });
 
-function releaseUpdatesSection(): DefaultTheme.SidebarItem {
+function releaseUpdatesSection(base: string): DefaultTheme.SidebarItem {
   return {
     text: "Release Updates",
-    base: "/en/guide_cloud/",
+    base,
     items: [
       { text: "Changelog", link: "general/changelog" },
       {
@@ -237,7 +237,7 @@ function sidebarGuideCloud(): SidebarItemEx[] {
         { text: "🔥 Mobile SwanLab", link: "general/app" },
       ],
     },
-    releaseUpdatesSection(),
+    releaseUpdatesSection("/en/guide_cloud/"),
     {
       text: "📚 Experiment Tracking",
       // collapsed: false,
@@ -662,6 +662,6 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
         { text: "Team/Enterprise", link: "enterprise-version" },
       ],
     },
-    releaseUpdatesSection(),
+    releaseUpdatesSection("/en/self_host/"),
   ];
 }

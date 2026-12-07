@@ -225,10 +225,10 @@ export const zh = defineConfig({
   },
 });
 
-function releaseUpdatesSection(): DefaultTheme.SidebarItem {
+function releaseUpdatesSection(base: string): DefaultTheme.SidebarItem {
   return {
     text: "版本更新",
-    base: "/guide_cloud/",
+    base,
     items: [
       { text: "更新日志", link: "general/changelog" },
       {
@@ -270,7 +270,7 @@ function sidebarGuideCloud(): DefaultTheme.SidebarItem[] {
         { text: "团队使用", link: "general/organization" },
       ],
     },
-    releaseUpdatesSection(),
+    releaseUpdatesSection("/guide_cloud/"),
     {
       text: "📚 实验记录与分析",
       // collapsed: false,
@@ -724,7 +724,7 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
         { text: "团队/企业版", link: "enterprise-version" },
       ],
     },
-    releaseUpdatesSection(),
+    releaseUpdatesSection("/self_host/"),
   ];
 }
 
