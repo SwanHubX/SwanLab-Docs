@@ -120,7 +120,7 @@ export const zh = defineConfig({
       {
         text: `v${SWANLAB_VERSION}`,
         items: [
-          { text: "更新日志", link: base_path_guide_cloud + "/general/releasenotes" },
+          { text: "更新日志", link: base_path_guide_cloud + "/general/changelog" },
           { text: "文档仓库", link: "https://github.com/SwanHubX/SwanLab-Docs" },
           { text: "基线社区", link: "https://swanlab.cn/benchmarks" },
           { text: "交流群", link: base_path_guide_cloud + "/community/online-support" },
@@ -234,7 +234,18 @@ function sidebarGuideCloud(): DefaultTheme.SidebarItem[] {
         { text: "欢迎使用SwanLab", link: "general/what-is-swanlab" },
         { text: "快速开始", link: "general/quick-start" },
         { text: "团队使用", link: "general/organization" },
-        { text: "更新日志", link: "general/releasenotes" },
+      ],
+    },
+    {
+      text: "版本更新",
+      items: [
+        { text: "更新日志", link: "general/changelog" },
+        {
+          text: "发行说明",
+          link: "general/release-notes/",
+          collapsed: true,
+          items: [{ text: "v3.7.0-2026.12.02", link: "general/release-notes/v3.7.0" }],
+        },
       ],
     },
     {

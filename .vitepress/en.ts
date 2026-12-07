@@ -108,7 +108,7 @@ export const en = defineConfig({
       {
         text: `v${SWANLAB_VERSION}`,
         items: [
-          { text: "Changelog", link: base_path_guide_cloud + "/general/releasenotes" },
+          { text: "Changelog", link: base_path_guide_cloud + "/general/changelog" },
           { text: "Docs GitHub", link: "https://github.com/SwanHubX/SwanLab-Docs" },
           { text: "Community", link: "https://swanlab.cn/benchmarks" },
           { text: "Online Support", link: base_path_guide_cloud + "/community/online-support" },
@@ -200,8 +200,19 @@ function sidebarGuideCloud(): SidebarItemEx[] {
         { text: "What is SwanLab", link: "general/what-is-swanlab" },
         { text: "Quick Start", link: "general/quick-start" },
         { text: "Team Usage", link: "general/organization" },
-        { text: "Changelog", link: "general/releasenotes" },
         { text: "🔥 Mobile SwanLab", link: "general/app" },
+      ],
+    },
+    {
+      text: "Version Updates",
+      items: [
+        { text: "Changelog", link: "general/changelog" },
+        {
+          text: "Release Notes",
+          link: "general/release-notes/",
+          collapsed: true,
+          items: [{ text: "v3.7.0-2026.12.02", link: "general/release-notes/v3.7.0" }],
+        },
       ],
     },
     {
