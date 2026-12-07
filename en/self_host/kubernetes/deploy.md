@@ -1,4 +1,4 @@
-# Deploying with Kubernetes <img src="/kubernetes.svg" class="deploy-logo" alt="Kubernetes" /> <VersionBadge version="v3.6.4" />
+# Deploying with Kubernetes <img src="/kubernetes.svg" class="deploy-logo" alt="Kubernetes" /> <VersionBadge version="v3.7.0" />
 
 > To migrate from Docker to Kubernetes, see [Migrating from Docker to Kubernetes](../docker/migration-docker-kubernetes.md).  
 > Kubernetes deployments require SwanLab Python SDK `>= 0.7.6`.

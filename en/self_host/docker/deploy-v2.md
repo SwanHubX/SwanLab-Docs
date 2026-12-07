@@ -1,4 +1,4 @@
-# SwanLab Docker-v2 Self-Hosted Deployment Guide (Recommended) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.6.4" />
+# SwanLab Docker-v2 Self-Hosted Deployment Guide (Recommended) <img src="/docker.svg" class="deploy-logo" alt="Docker" /> <VersionBadge version="v3.7.0" />
 
 `Docker-v2` is SwanLab's Docker Compose self-hosted deployment architecture. Compared to the [legacy single-instance deployment](./deploy.md), it adds:
 
