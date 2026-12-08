@@ -1,8 +1,10 @@
-# ⚡️Changelog
+# 🔌 SDK Changelog
 
-::: warning Update Guide
-Upgrade to latest version: `pip install -U swanlab`  
-Github: https://github.com/SwanHubX/SwanLab
+SDK API and behavior changes. For app updates and version compatibility, see [Release Notes](./release-notes/index.md).
+
+::: tip Update Guide
+Upgrade to the latest version: `pip install -U swanlab`  
+GitHub: https://github.com/SwanHubX/SwanLab
 :::
 
 ## v0.10.6 - 2026.11.18

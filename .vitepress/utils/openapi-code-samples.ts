@@ -34,24 +34,22 @@ function withAuthHeader(request: OARequest): OARequest {
  * lose their body. Collect request body examples from the specs and inject them
  * at generation time, keeping the workaround outside node_modules.
  */
+type OpenApiMediaType = {
+  example?: unknown;
+  examples?: Record<string, { value?: unknown }>;
+  [key: string]: unknown;
+};
+
+type OpenApiOperation = {
+  requestBody?: {
+    content?: Record<string, OpenApiMediaType>;
+  };
+  [key: string]: unknown;
+};
+
 type OpenApiDocument = {
-  paths?: Record<
-    string,
-    Record<
-      string,
-      {
-        requestBody?: {
-          content?: Record<
-            string,
-            {
-              example?: unknown;
-              examples?: Record<string, { value?: unknown }>;
-            }
-          >;
-        };
-      }
-    >
-  >;
+  paths?: Record<string, Record<string, OpenApiOperation>>;
+  [key: string]: unknown;
 };
 
 type BodyExample = {
