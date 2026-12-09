@@ -10,13 +10,13 @@
 
 ## 1. 环境要求
 
-| 项目           | 要求           | 说明                                                                                                                                                                                                                   |
-| -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Docker Engine  | `>= 20.10`     | 可通过 [`scripts/install-docker.sh`](https://github.com/SwanHubX/self-hosted/blob/main/scripts/install-docker.sh) 安装                                                                                                 |
-| Docker Compose | `>= 2.24`      | 必需。`docker-v2` 使用 `include` 与 `depends_on.required` 语法，低版本无法解析；可通过 [`scripts/install-docker-compose.sh`](https://github.com/SwanHubX/self-hosted/blob/main/scripts/install-docker-compose.sh) 升级 |
-| CPU / 内存     | `>= 4 核 8 GB` | 最低建议配置（低配机器可适当调低业务副本数）；高并发或大规模实验时建议提高                                                                                                                                             |
-| 磁盘可用空间   | `>= 50 GiB`    | 默认 1 个 Vector 实例约占 40 GiB 缓冲空间，每增加 1 个实例增加 40 GiB                                                                                                                                                  |
-| 网络端口       | 默认 `8000`    | 仅需开放网关端口；本机 MinIO 的 S3 请求由网关按路径转发，无需单独开放 `9000`                                                                                                                                           |
+| 项目           | 要求           | 说明                                                                                                                                                                                                                            |
+| -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Docker Engine  | `>= 20.10`     | 可通过 [`scripts/install-docker.sh`](https://github.com/SwanHubX/self-hosted/blob/main/scripts/install-docker.sh) 安装                                                                                                          |
+| Docker Compose | `>= 5.0`       | 必需。`include` 合并同名 service 需 5.0+，低版本会报 `conflicts with imported resource`；可通过 [`scripts/install-docker-compose.sh`](https://github.com/SwanHubX/self-hosted/blob/main/scripts/install-docker-compose.sh) 升级 |
+| CPU / 内存     | `>= 4 核 8 GB` | 最低建议配置（低配机器可适当调低业务副本数）；高并发或大规模实验时建议提高                                                                                                                                                      |
+| 磁盘可用空间   | `>= 50 GiB`    | 默认 1 个 Vector 实例约占 40 GiB 缓冲空间，每增加 1 个实例增加 40 GiB                                                                                                                                                           |
+| 网络端口       | 默认 `8000`    | 仅需开放网关端口；本机 MinIO 的 S3 请求由网关按路径转发，无需单独开放 `9000`                                                                                                                                                    |
 
 > 使用外部对象存储时，请按外部服务的实际地址与端口开放网络。
 
