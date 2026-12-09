@@ -7,6 +7,13 @@ Upgrade to the latest version: `pip install -U swanlab`
 GitHub: https://github.com/SwanHubX/SwanLab
 :::
 
+## v0.10.7 - 2026.12.09
+
+**🔧 Bug Fixes**
+
+- Fixed records interleaving and later log loss when two threads wrote to the local log file at the same time
+- Fixed HTTP requests with `retries` opening a new TCP/TLS connection each time instead of reusing the connection pool
+
 ## v0.10.6 - 2026.11.18
 
 **🚀 New Features**
