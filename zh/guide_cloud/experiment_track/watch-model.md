@@ -118,7 +118,28 @@ swanlab.watch(backbone, log="all", log_freq=100, prefix="backbone")
 | `watch([m0, m1], prefix="enc")`      | `gradients/enc/model_0/weight`、`gradients/enc/model_1/weight` |
 | `watch({"actor": m0, "critic": m1})` | `gradients/actor/weight`、`gradients/critic/weight`            |
 
-## 4. 取消监听与实验结束
+## 4. 参数过滤与采样控制
+
+在深层 Transformer、MoE 或大词表模型中，监控全部参数或对十亿级单张量做全量分桶会带来额外的显存与图表负担。可以通过仅关键字参数 `include`、`exclude`、`max_params` 和 `max_samples` 精准控制采集范围与开销：
+
+```python
+swanlab.watch(
+    model,
+    log="gradients",
+    log_freq=100,
+    include=["layers.*.attention.*", "experts.0.*"],
+    exclude=["*.bias"],
+    max_params=256,
+    max_samples=262_144,
+)
+```
+
+- **按参数名过滤（`include` / `exclude`）**：支持 glob 通配符，按 `model.named_parameters()` 的原始参数名在注册 hook 前过滤，`exclude` 优先于 `include`，未选中的参数不会挂载 hook。
+- **控制注册参数数量（`max_params`）**：当匹配参数超过 `max_params` 时，会在注册阶段按层序均匀抽取固定子集（覆盖首尾层），保证不同 step 之间追踪的指标连续。默认不截断，但单次匹配超过 `1024` 个参数时会提示建议使用过滤或预算参数。
+- **大张量随机采样（`max_samples`）**：默认每个张量最多采样 `262_144` 个元素（在原布局与原 dtype 下执行，使用私有 RNG，避免全量拷贝且不影响训练复现性）；此时直方图反映近似分布。如果希望排查极罕见的单点离群值或获取全量精确计数，可显式设置 `max_samples=None`。
+- **分布式 `DTensor`（如 FSDP2）**：`watch()` 会通过 `to_local()` 仅统计当前 rank 的本地分片，避免在反向传播 hook 内触发跨卡集合通信导致死锁。若多个 rank 共享同一个实验（如 `parallel="shared"`），建议通过 `prefix=f"rank_{rank}"` 区分各 rank 的曲线，或仅在主 rank 调用 `watch()`。
+
+## 5. 取消监听与实验结束
 
 如果只需要在训练初期检查梯度是否正常，后续希望完全移除 hook，可以调用 `swanlab.unwatch()`：
 
@@ -132,8 +153,9 @@ for step in range(500):
 
 正常训练结束时，调用 `swanlab.finish()` 会自动关闭采集、卸载全部 hook，并将缓冲中剩余的直方图上报，无需手动调用 `unwatch()`。
 
-## 5. 注意事项
+## 6. 注意事项
 
 1. 分桶计算优先在张量所在设备（如 CUDA）上完成，仅将分桶结果传回主机，以降低显存拷贝开销；若设备后端不支持 `torch.histc`，会自动回退到 CPU。
-2. `watch()` 会在注册时对最终指标名做合法性校验与查重（长度上限 `512`，不可包含控制字符）。重复监听同一模型、前缀冲突或截断后发生重名会立即抛出 `ValueError`。
-3. 完整参数签名与边界说明请参阅 [`swanlab.watch` API 文档](../../api/py-watch.md)。
+2. 默认 `max_samples=262_144` 会对超大张量自动采样以控制显存和耗时；需要全量精确统计时传 `max_samples=None`。
+3. `watch()` 会在注册时对最终指标名做合法性校验与查重（长度上限 `512`，不可包含控制字符）。重复监听同一模型、前缀冲突或截断后发生重名会立即抛出 `ValueError`。
+4. 完整参数签名与边界说明请参阅 [`swanlab.watch` API 文档](../../api/py-watch.md)。

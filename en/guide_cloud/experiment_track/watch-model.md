@@ -118,7 +118,28 @@ Here is how each call format maps to metric keys (replace `gradients/` with `par
 | `watch([m0, m1], prefix="enc")`      | `gradients/enc/model_0/weight`, `gradients/enc/model_1/weight` |
 | `watch({"actor": m0, "critic": m1})` | `gradients/actor/weight`, `gradients/critic/weight`            |
 
-## 4. Stopping Collection & Run Lifecycle
+## 4. Parameter Filtering & Sampling Control
+
+For deep Transformers, MoE models, or large vocabulary tables, watching every parameter or binning billion-element tensors in full can add unnecessary memory and chart overhead. Use the keyword-only options `include`, `exclude`, `max_params`, and `max_samples` to control scope and cost:
+
+```python
+swanlab.watch(
+    model,
+    log="gradients",
+    log_freq=100,
+    include=["layers.*.attention.*", "experts.0.*"],
+    exclude=["*.bias"],
+    max_params=256,
+    max_samples=262_144,
+)
+```
+
+- **Filter by parameter name (`include` / `exclude`)**: glob patterns are matched against raw names from `model.named_parameters()` before hooks are attached (`exclude` takes precedence over `include`). Excluded parameters incur zero hook overhead.
+- **Cap watched parameters (`max_params`)**: when more parameters match than `max_params`, an evenly spaced subset is selected at registration time (covering both early and late layers) so tracked charts stay continuous across steps. By default there is no hard cap, but a warning is logged when more than `1024` parameters are matched.
+- **Per-tensor subsampling (`max_samples`)**: tensors with more than `262_144` elements are randomly subsampled directly in their original layout and dtype using a private RNG (avoiding full-tensor copies and keeping training RNG reproducible). Histograms then reflect the sampled distribution; pass `max_samples=None` if you need exact full-tensor counts or guaranteed capture of rare single-element outliers.
+- **Distributed `DTensor` (e.g. FSDP2)**: `watch()` calls `to_local()` to record the rank-local shard without triggering collective communication inside backward hooks. If multiple ranks log to the same run (for example under `parallel="shared"`), pass a per-rank `prefix=f"rank_{rank}"` or watch only on rank 0.
+
+## 5. Stopping Collection & Run Lifecycle
 
 If you only want to inspect gradients during early training and remove all hook overhead afterward, call `swanlab.unwatch()`:
 
@@ -132,8 +153,9 @@ for step in range(500):
 
 At the end of a run, `swanlab.finish()` automatically disables collection, detaches all hooks, and flushes any remaining buffered histograms — you do not need to call `unwatch()` manually before finishing.
 
-## 5. Notes
+## 6. Notes
 
 1. **On-device binning**: histogram computation runs on the tensor's device (such as CUDA) whenever possible, copying only bin counts and edges back to the host to keep transfer overhead low. If a backend does not support `torch.histc`, SwanLab falls back to CPU automatically.
-2. **Upfront key validation**: `watch()` validates and deduplicates final metric keys at registration time (up to `512` characters, with no control characters). Watching the same model twice, reusing a prefix, or hitting a collision after truncation immediately raises a `ValueError`.
-3. **Full reference**: see the [`swanlab.watch` API reference](../../api/py-watch.md) for complete parameter definitions and edge-case details.
+2. **Default subsampling**: `max_samples=262_144` keeps memory and latency bounded on large tensors; pass `max_samples=None` when exact full-tensor statistics are required.
+3. **Upfront key validation**: `watch()` validates and deduplicates final metric keys at registration time (up to `512` characters, with no control characters). Watching the same model twice, reusing a prefix, or hitting a collision after truncation immediately raises a `ValueError`.
+4. **Full reference**: see the [`swanlab.watch` API reference](../../api/py-watch.md) for complete parameter definitions and edge-case details.
