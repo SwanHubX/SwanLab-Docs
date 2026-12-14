@@ -32,6 +32,7 @@
 - [log](./py-log.md)
 - [async_log](./py-async-log.md)
 - [define_metric](./py-define_metric.md)
+- [watch](./py-watch.md)
 - [Settings](./py-settings.md)
 - [Image](./py-Image.md)
 - [Audio](./py-Audio.md)
