@@ -251,6 +251,7 @@ function sidebarGuideCloud(): SidebarItemEx[] {
           items: [
             { text: "Log Media", link: "experiment_track/log-media" },
             { text: "Log Histogram", link: "experiment_track/log-histogram" },
+            { text: "Watch Model", link: "experiment_track/watch-model" },
             { text: "Log Custom Chart", link: "experiment_track/log-custom-chart" },
             { text: "Log Custom 3D Chart", link: "experiment_track/log-custom-3dchart" },
           ],
@@ -549,6 +550,7 @@ function sidebarAPI(): DefaultTheme.SidebarItem[] {
         { text: "log", link: "py-log" },
         { text: "async_log", link: "py-async-log" },
         { text: "define_metric", link: "py-define_metric" },
+        { text: "watch", link: "py-watch" },
         { text: "Settings", link: "py-settings" },
         {
           text: "Media data",

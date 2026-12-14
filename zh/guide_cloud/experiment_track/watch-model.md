@@ -1,9 +1,5 @@
 # 监听模型梯度与权重
 
-<!-- TODO: 在此处插入 swanlab.watch 看板效果图，例如：
-<img src="https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/xxx.png"/>
--->
-
 在调试神经网络训练时，仅看 `loss` 或准确率往往难以定位梯度消失、梯度爆炸、权重退化或部分层停止更新等问题。SwanLab 提供 [`swanlab.watch()`](../../api/py-watch.md) 自动挂载 PyTorch hook，在训练过程中按设定频率采集各层**梯度**和**权重**的直方图分布，无需手动遍历 `model.named_parameters()`。
 
 ::: tip 与 `swanlab.Histogram` 的区别
@@ -136,7 +132,7 @@ for step in range(500):
 
 正常训练结束时，调用 `swanlab.finish()` 会自动关闭采集、卸载全部 hook，并将缓冲中剩余的直方图上报，无需手动调用 `unwatch()`。
 
-## 6. 注意事项
+## 5. 注意事项
 
 1. 分桶计算优先在张量所在设备（如 CUDA）上完成，仅将分桶结果传回主机，以降低显存拷贝开销；若设备后端不支持 `torch.histc`，会自动回退到 CPU。
 2. `watch()` 会在注册时对最终指标名做合法性校验与查重（长度上限 `512`，不可包含控制字符）。重复监听同一模型、前缀冲突或截断后发生重名会立即抛出 `ValueError`。

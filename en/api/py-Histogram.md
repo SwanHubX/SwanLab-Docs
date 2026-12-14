@@ -93,6 +93,12 @@ run.finish()
 
 ## Log PyTorch Tensors
 
+::: tip Automatic Model Weight & Gradient Tracking
+
+If you want to continuously track weights and gradients across an entire PyTorch model, use [`swanlab.watch`](./py-watch.md) instead of looping over `named_parameters()` manually.
+
+:::
+
 PyTorch Tensors can be passed directly (`detach().cpu()` is called automatically, supporting GPU tensors, tensors with gradients, and `bfloat16`). Flatten multidimensional tensors to 1D with `.flatten()` first:
 
 ```python
