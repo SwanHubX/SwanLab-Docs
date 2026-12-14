@@ -286,6 +286,7 @@ function sidebarGuideCloud(): DefaultTheme.SidebarItem[] {
           items: [
             { text: "媒体类型", link: "experiment_track/log-media" },
             { text: "直方图", link: "experiment_track/log-histogram" },
+            { text: "监听模型梯度与权重", link: "experiment_track/watch-model" },
             { text: "自定义图表", link: "experiment_track/log-custom-chart" },
             { text: "自定义3D图表", link: "experiment_track/log-custom-3dchart" },
           ],
@@ -601,6 +602,7 @@ function sidebarAPI(): DefaultTheme.SidebarItem[] {
         { text: "log", link: "py-log" },
         { text: "async_log", link: "py-async-log" },
         { text: "define_metric", link: "py-define_metric" },
+        { text: "watch", link: "py-watch" },
         { text: "Settings", link: "py-settings" },
         {
           text: "多媒体数据",
