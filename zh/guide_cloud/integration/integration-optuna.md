@@ -23,7 +23,7 @@ from swanlab.integration.optuna import SwanLabCallback
 `SwanLabCallback` 是适配于 Optuna 的日志记录类，可以定义的参数有：
 
 - `metric_name`：单目标优化时的指标名称，默认为 `"value"`
-- `metric_names`：多目标优化时的指标名称列表（需与目标数量一致）
+- `metric_names`：多目标优化时的指标名称列表；若数量与目标数不符，会给出警告并回退为默认命名（`value_0`、`value_1`……），不会报错中断
 - 其他和 `swanlab.init` 一致的参数（如 `project`、`workspace`、`mode`、`group`、`name`、`config`、`tags` 等）
 
 ## 3. 传入 `study.optimize`
@@ -161,3 +161,5 @@ study.optimize(
     catch=(ValueError,),
 )
 ```
+
+> 注意：以上标签只在由 callback 自动创建 run 时生效。如果你采用上面「实时记录训练曲线」的方式、在 `objective` 内自行 `swanlab.init`，run 创建后无法再追加标签，剪枝 / 失败的状态会改写入该 run 的 config 里的 `trial_state` 字段。

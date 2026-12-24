@@ -2,7 +2,7 @@
 
 [Optuna](https://github.com/optuna/optuna) is an open-source automatic hyperparameter optimization framework developed by Preferred Networks. It supports a variety of sampling algorithms and pruning strategies, is widely used for hyperparameter search in machine learning and deep learning, and integrates seamlessly with frameworks such as PyTorch, TensorFlow, and LightGBM.
 
-![optuna](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/optuna/logo.png)
+![optuna](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/integration/optuna/logo.png)
 
 You can use Optuna for automatic hyperparameter search while leveraging SwanLab for experiment tracking and visualization.
 
@@ -23,7 +23,7 @@ from swanlab.integration.optuna import SwanLabCallback
 `SwanLabCallback` is a logging class designed for Optuna. Available parameters include:
 
 - `metric_name`: metric name for single-objective optimization (default: `"value"`)
-- `metric_names`: list of metric names for multi-objective optimization (must match the number of objectives)
+- `metric_names`: list of metric names for multi-objective optimization; if its length doesn't match the number of objectives, SwanLab warns and falls back to default names (`value_0`, `value_1`, ...) instead of raising an error
 - Other parameters consistent with `swanlab.init` (such as `project`, `workspace`, `mode`, `group`, `name`, `config`, `tags`, etc.)
 
 ## 3. Pass to `study.optimize`
@@ -161,3 +161,5 @@ study.optimize(
     catch=(ValueError,),
 )
 ```
+
+> Note: these tags only apply when the callback creates the run itself. If you call `swanlab.init` inside `objective` (as in "Real-time Curve Logging" above), tags can no longer be added once the run is created, so the pruned / failed state is written to the `trial_state` field of the run's config instead.
