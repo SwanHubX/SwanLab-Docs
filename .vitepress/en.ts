@@ -369,6 +369,7 @@ function sidebarIntegration(): DefaultTheme.SidebarItem[] {
       // collapsed: false,
       items: [
         { text: "OmegaConf", link: "integration-omegaconf" },
+        { text: "Optuna", link: "integration-optuna" },
         { text: "PaddleDetection", link: "integration-paddledetection" },
         { text: "PaddleNLP", link: "integration-paddlenlp" },
         { text: "PaddleYOLO", link: "integration-paddleyolo" },
