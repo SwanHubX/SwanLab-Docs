@@ -1,24 +1,17 @@
 # Optuna
 
-[Optuna](https://github.com/optuna/optuna) is an open-source automatic hyperparameter optimization framework developed by Preferred Networks. It supports various sampling algorithms and pruning strategies, is widely used for hyperparameter search in machine learning and deep learning, and integrates seamlessly with frameworks such as PyTorch, TensorFlow, and LightGBM.
+[Optuna](https://github.com/optuna/optuna) is an open-source automatic hyperparameter optimization framework developed by Preferred Networks. It supports a variety of sampling algorithms and pruning strategies, is widely used for hyperparameter search in machine learning and deep learning, and integrates seamlessly with frameworks such as PyTorch, TensorFlow, and LightGBM.
 
-<!-- TODO: Add Optuna logo image -->
+![optuna](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/optuna/logo.png)
 
-SwanLab supports experiment logging for Optuna. With `SwanLabCallback`, the hyperparameters and objective value of each trial are automatically recorded as a SwanLab run, and trials from the same study are grouped together for side-by-side comparison.
+You can use Optuna for automatic hyperparameter search while leveraging SwanLab for experiment tracking and visualization.
 
 ## 1. Installation
 
-optuna is not a required dependency of SwanLab and needs to be installed separately:
+If you haven't installed Optuna yet, install both packages together:
 
 ```bash
 pip install -U swanlab optuna
-```
-
-If you import the integration module without optuna installed, you will see the following hint:
-
-```text
-The Optuna integration requires the 'optuna' package. Please install it by running:
-    pip install optuna
 ```
 
 ## 2. Import SwanLabCallback
@@ -27,27 +20,19 @@ The Optuna integration requires the 'optuna' package. Please install it by runni
 from swanlab.integration.optuna import SwanLabCallback
 ```
 
-`SwanLabCallback` is a logging class adapted for `Optuna`. Pass it to the `callbacks` argument of `study.optimize`.
+`SwanLabCallback` is a logging class designed for Optuna. Available parameters include:
 
-Parameters you can define:
+- `metric_name`: metric name for single-objective optimization (default: `"value"`)
+- `metric_names`: list of metric names for multi-objective optimization (must match the number of objectives)
+- Other parameters consistent with `swanlab.init` (such as `project`, `workspace`, `mode`, `group`, `name`, `config`, `tags`, etc.)
 
-- `metric_name`: the metric name for single-objective optimization, default `"value"`
-- `metric_names`: a list of metric names for multi-objective optimization; its length must match the number of objectives, otherwise it falls back to generated names with a warning
-- other keyword arguments (`project`, `workspace`, `mode`, `group`, `name`, `config`, `tags`, etc.) are consistent with `swanlab.init` and forwarded as-is
+## 3. Pass to `study.optimize`
 
-## 3. Basic Usage
-
-Pass a `SwanLabCallback` to `study.optimize`; each finished trial produces one SwanLab run:
+Pass `SwanLabCallback` to the `callbacks` argument of `study.optimize`. Each finished trial automatically creates a corresponding SwanLab run:
 
 ```python
 import optuna
 from swanlab.integration.optuna import SwanLabCallback
-
-
-def objective(trial):
-    x = trial.suggest_float("x", -10, 10)
-    return (x - 2) ** 2
-
 
 study = optuna.create_study(study_name="my-study")
 study.optimize(
@@ -57,57 +42,18 @@ study.optimize(
 )
 ```
 
-Behavior notes:
+SwanLab automatically logs the following:
 
-- **One run per trial**: each trial corresponds to one SwanLab run, named `trial-0`, `trial-1`, ... by default
-- **Automatic grouping**: trials from the same study are grouped together (the group defaults to the study name) for side-by-side comparison
-- **config**: `trial.params`, `trial_number`, and `FRAMEWORK=optuna` are written into the run's config
-- **metrics**: the final return value of the objective is recorded as a metric; for single-objective optimization the default metric name is `value`
+- **Experiment grouping**: trials from the same study are grouped together (defaulting to `study_name`) for side-by-side comparison.
+- **Hyperparameters & metadata**: each trial's parameters (`trial.params`), `trial_number`, and `FRAMEWORK=optuna` are saved to the run's config.
+- **Objective metrics**: the return value of `objective` is logged as a metric (defaulting to `value` for single-objective optimization).
 
-## 4. Multi-objective
+> Tip: Keep serial optimization (`n_jobs=1`) so concurrent trials do not conflict over process-global SwanLab state.
 
-For multi-objective optimization, use `metric_names` to name each objective:
-
-```python
-def objective(trial):
-    x = trial.suggest_float("x", -10, 10)
-    return x, -x
-
-
-study = optuna.create_study(directions=["minimize", "maximize"])
-study.optimize(
-    objective,
-    n_trials=20,
-    callbacks=[SwanLabCallback(metric_names=["loss", "accuracy"])],
-)
-```
-
-If `metric_names` is not provided, multi-objective metrics are auto-named `value_0`, `value_1`, ... ⚠️ When the length of `metric_names` does not match the number of objectives, a warning is emitted via `warnings.warn` and it falls back to the default naming.
-
-## 5. Pruned and Failed Trials
-
-- **Pruned**: the trial is tagged `PRUNED` and finishes normally
-- **Failed**: the trial is tagged `FAIL` and finishes with `finish(state="crashed")`
-- In both cases, if the trial has no value (`value` is `None`), no metric is recorded
-
-> ⚠️ **Note**: `study.optimize` defaults to `catch=()`, so exceptions raised in the objective propagate directly and never reach the callback. A failed trial is only recorded when its exception type is included in `catch`:
-
-```python
-study.optimize(
-    objective,
-    n_trials=20,
-    callbacks=[SwanLabCallback()],
-    catch=(ValueError,),  # let ValueError reach the callback and be tagged FAIL
-)
-```
-
-## 6. Complete Example
-
-A complete example with a pruning demo:
+## 4. Complete Example
 
 ```python
 import math
-
 import optuna
 from swanlab.integration.optuna import SwanLabCallback
 
@@ -115,13 +61,14 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 
 def objective(trial):
-    # Demonstrate pruning: the 0th trial is pruned right away
+    # Demonstrate pruning: prune trial 0 right away
     if trial.number == 0:
         raise optuna.TrialPruned()
+
     lr = trial.suggest_float("lr", 1e-5, 1e-1, log=True)
     batch_size = trial.suggest_categorical("batch_size", [16, 32, 64])
     momentum = trial.suggest_float("momentum", 0.0, 0.99)
-    # Fake objective: the closer the hyperparameters to the optimum, the lower the value
+
     ideal = abs(math.log10(lr) + 2) + (batch_size / 64) * 0.5 + (0.99 - momentum) * 0.1
     return ideal
 
@@ -138,9 +85,29 @@ print(f"best value: {study.best_value:.4f}, best params: {study.best_params}")
 
 <!-- TODO: Add demo screenshot -->
 
-## 7. Real-time Logging (Initializing a Run Inside the Objective)
+## 5. Advanced Usage
 
-By default, the callback only records the final result once after each trial finishes. To log curves in real time (e.g., per-epoch loss), call `swanlab.init` and `swanlab.log` inside the objective yourself. The callback then records the trial's final result into this run and does **not** close it:
+### Multi-objective Optimization
+
+For multi-objective optimization, use `metric_names` to name each returned objective. If omitted, metrics are automatically named `value_0`, `value_1`, etc.:
+
+```python
+def objective(trial):
+    x = trial.suggest_float("x", -10, 10)
+    return x, -x
+
+
+study = optuna.create_study(directions=["minimize", "maximize"])
+study.optimize(
+    objective,
+    n_trials=20,
+    callbacks=[SwanLabCallback(project="optuna-demo", metric_names=["loss", "accuracy"])],
+)
+```
+
+### Real-time Curve Logging
+
+By default, the callback logs the final result after each trial finishes. To log per-epoch curves in real time during training, call `swanlab.init` and `swanlab.log` inside `objective` yourself—the callback will append the final trial result to the active run (do not call `swanlab.finish()` inside `objective`):
 
 ```python
 import optuna
@@ -151,12 +118,11 @@ from swanlab.integration.optuna import SwanLabCallback
 def objective(trial):
     lr = trial.suggest_float("lr", 1e-4, 1e-1, log=True)
 
-    # Initialize the run yourself and log curves in real time
     swanlab.init(
         project="optuna-demo",
         mode="online",
         name=f"manual-trial-{trial.number}",
-        reinit=True,  # finish the previous run before starting a new one across trials
+        reinit=True,
     )
 
     loss = 2.0
@@ -165,10 +131,8 @@ def objective(trial):
         swanlab.log({"loss": loss, "epoch": epoch}, step=epoch)
         trial.report(loss, step=epoch)
         if trial.should_prune():
-            # Do not call swanlab.finish(): the callback records the result and marks the state
             raise optuna.TrialPruned()
 
-    # Do not finish either: the callback records the final result and keeps the run open
     return loss
 
 
@@ -184,10 +148,16 @@ study.optimize(
 )
 ```
 
-> 💡 In the active-run path, tags can only be set at `swanlab.init` time and cannot be added afterwards. Therefore the pruned / failed state falls back to the `trial_state` field in config (with value `PRUNED` / `FAIL`).
+### Logging Pruned and Failed Trials
 
-## 8. Known Limitations
+- Pruned trials (`TrialPruned`) are automatically tagged with `PRUNED`.
+- To catch exceptions raised during training and record them as failed (`FAIL` tag and crashed state), pass the exception types to `catch` in `study.optimize`:
 
-- **Serial optimization only**: keep `study.optimize(n_jobs=1)`. SwanLab runs are process-global, and concurrent trials would collide.
-- **Parameter precedence**: all keyword arguments of `SwanLabCallback` are forwarded to `swanlab.init`; explicitly passed `group` / `name` / `config` / `tags` take precedence over generated defaults.
-- **Training curves must be logged manually**: the callback only fires after each trial finishes; for real-time curves, call `swanlab.log` inside the objective (see section 7).
+```python
+study.optimize(
+    objective,
+    n_trials=20,
+    callbacks=[SwanLabCallback(project="optuna-demo")],
+    catch=(ValueError,),
+)
+```
