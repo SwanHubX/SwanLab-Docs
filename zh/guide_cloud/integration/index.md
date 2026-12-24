@@ -58,6 +58,7 @@
 - [MLflow](./integration-mlflow.md)
 - [HuggingFace Accelerate](./integration-huggingface-accelerate.md)
 - [Ray](./integration-ray.md)
+- [Optuna](./integration-optuna.md)
 - [Hydra](./integration-hydra.md)
 - [OmegaConf](./integration-omegaconf.md)
 - [SpecForge](./integration-specforge.md)

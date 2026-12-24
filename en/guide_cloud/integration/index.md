@@ -58,6 +58,7 @@ Below is a list of frameworks we have integrated, please submit [Issue](https://
 - [MLflow](./integration-mlflow.md)
 - [HuggingFace Accelerate](./integration-huggingface-accelerate.md)
 - [Ray](./integration-ray.md)
+- [Optuna](./integration-optuna.md)
 - [Hydra](./integration-hydra.md)
 - [OmegaConf](./integration-omegaconf.md)
 - [SpecForge](./integration-specforge.md)
