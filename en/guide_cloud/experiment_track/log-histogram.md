@@ -24,6 +24,12 @@ run.finish()
 
 ## 2. Track PyTorch Model Weights and Gradients
 
+::: tip Automatic Tracking with One Line
+
+To track PyTorch model gradients and weights automatically, use [`swanlab.watch()`](../../api/py-watch.md). See [Watch Model Gradients & Weights](./watch-model.md) for a complete guide.
+
+:::
+
 `swanlab.Histogram` natively supports PyTorch Tensors (`detach().cpu()` is called automatically, supporting GPU tensors and `bfloat16`). For multidimensional parameters, flatten them to 1D with `.flatten()` first:
 
 ```python
