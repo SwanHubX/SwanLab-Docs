@@ -29,7 +29,6 @@ cd self-hosted
 
 ```bash
 bash scripts/install-docker.sh
-bash scripts/install-docker-compose.sh
 ```
 
 安装后重新登录系统，使 Docker 用户组生效，再执行 `docker info` 确认 Docker 可正常运行。macOS 或 Windows 请安装并启动 Docker Desktop。
