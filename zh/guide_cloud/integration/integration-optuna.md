@@ -85,8 +85,6 @@ study.optimize(
 print(f"best value: {study.best_value:.4f}, best params: {study.best_params}")
 ```
 
-<!-- TODO: 补充效果图 -->
-
 ## 5. 进阶用法
 
 ### 多目标优化
@@ -147,6 +145,10 @@ study.optimize(objective, n_trials=3, callbacks=[callback])
 如果已经手动调用 `swanlab.init()` 创建了 active run，装饰器会直接复用它，并且不会关闭它。你也可以不使用装饰器，在 `objective` 里照常调用 `swanlab.init()` 和 `swanlab.log()`，此时 callback 会把最终结果补记到当前 active run 中。如果希望每个 trial 都创建新的 run，需要在 `swanlab.init()` 里传入 `reinit=True`。
 
 使用装饰器时不要在 `objective` 里手动调用 `swanlab.finish()`，否则 run 会提前结束，最终指标不会被补记。如果不使用装饰器、由你自己创建 run，在 `objective` 里提前调用 `swanlab.finish()` 后，callback 找不到 active run，会另外创建一个 run 来记录最终结果。
+
+下面是在 SST-2 情感分类任务中使用装饰器记录实时指标的效果：
+
+![Optuna 实时记录训练曲线](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/optuna/live-logging.png)
 
 ### 记录剪枝与失败的 Trial
 

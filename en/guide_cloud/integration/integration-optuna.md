@@ -85,8 +85,6 @@ study.optimize(
 print(f"best value: {study.best_value:.4f}, best params: {study.best_params}")
 ```
 
-<!-- TODO: Add demo screenshot -->
-
 ## 5. Advanced Usage
 
 ### Multi-objective Optimization
@@ -147,6 +145,10 @@ With the decorator, runs for trials that finish normally or are pruned end with 
 If an active run already exists from a manual `swanlab.init()` call, the decorator reuses it and leaves it open. You can also skip the decorator and call `swanlab.init()` and `swanlab.log()` inside `objective` as usual. The callback will then append the final result to the active run. If you want a new run for every trial, pass `reinit=True` to `swanlab.init()`.
 
 When using the decorator, do not call `swanlab.finish()` inside `objective`, or the run ends early and the final metrics are not logged. If you create runs manually without the decorator and call `swanlab.finish()` inside `objective`, the callback will not find an active run and will create another run to log the final result.
+
+The screenshot below shows live metrics logged with the decorator on an SST-2 sentiment classification task:
+
+![Optuna live curve logging](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/integration/optuna/live-logging.png)
 
 ### Logging Pruned and Failed Trials
 
