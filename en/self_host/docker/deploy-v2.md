@@ -99,7 +99,7 @@ cd docker-v2
 ./upgrade.sh ./swanlab --rollback ./swanlab/backups/pre-upgrade-<TIMESTAMP>/
 ```
 
-When you [upgrade a legacy Docker deployment](./deploy.md) created before 3.7.0, the script migrates in place after confirmation. It keeps the runtime directory, data paths, and existing data, backs up the old Compose file, and records migration details.
+If the script detects a deployment from before 3.7.0, it migrates the deployment in place after you confirm. It keeps the runtime directory, data paths, and existing data, backs up the old Compose file, and records migration details.
 
 Upgrades overwrite `docker-compose.yaml`. Put custom service or image settings in `docker-compose.override.yaml` in the same runtime directory.
 
