@@ -46,7 +46,7 @@ study.optimize(
 SwanLab 会自动为你记录以下信息：
 
 - **实验分组**：同一 study 下的所有 trial 会自动归入同一个 group（默认使用 `study_name`），便于在面板中横向对比。
-- **Run 命名**：每个 trial 默认命名为 `trial-{number}`；如果传入自定义 `name`，会自动拼接为 `{name}-trial-{number}`，避免同一 study 下的 run 重名。
+- **Run 命名**：每个 trial 默认叫 `trial-{number}`。如果传入自定义 `name`，SwanLab 会拼成 `{name}-trial-{number}`，避免同一 study 下的 run 重名。名称超过 512 个字符时，会截断前面的部分，保留 `-trial-{number}` 后缀。
 - **超参数与状态**：每次 trial 的超参数（`trial.params`）、`trial_number` 及 `FRAMEWORK=optuna` 会写入对应 run 的 config。
 - **目标指标**：`objective` 的返回值会作为指标记录，单目标时默认指标名为 `value`。
 
@@ -142,7 +142,11 @@ study = optuna.create_study(
 study.optimize(objective, n_trials=3, callbacks=[callback])
 ```
 
-如果当前已经存在手动 `swanlab.init()` 创建的 active run，装饰器会复用该 run 且不会将其关闭。你也可以不使用装饰器，继续在 `objective` 内手动调用 `swanlab.init()` 和 `swanlab.log()`，此时 callback 会将最终结果补记到当前 active run 中。请不要在 `objective` 内手动调用 `swanlab.finish()`，否则 callback 找不到 active run，会再创建一个 run 来记录最终结果。
+使用装饰器时，正常结束或被剪枝的 trial 对应的 run 都会以 `success` 状态结束。如果 `objective` 抛出 `TrialPruned` 以外的异常，装饰器会把 run 标记为 `crashed`，遇到 `KeyboardInterrupt` 则标记为 `aborted`，同时把 `trial_state=FAIL` 写入 config，然后继续抛出这个异常。
+
+如果已经手动调用 `swanlab.init()` 创建了 active run，装饰器会直接复用它，并且不会关闭它。你也可以不使用装饰器，在 `objective` 里照常调用 `swanlab.init()` 和 `swanlab.log()`，此时 callback 会把最终结果补记到当前 active run 中。如果希望每个 trial 都创建新的 run，需要在 `swanlab.init()` 里传入 `reinit=True`。
+
+使用装饰器时不要在 `objective` 里手动调用 `swanlab.finish()`，否则 run 会提前结束，最终指标不会被补记。如果不使用装饰器、由你自己创建 run，在 `objective` 里提前调用 `swanlab.finish()` 后，callback 找不到 active run，会另外创建一个 run 来记录最终结果。
 
 ### 记录剪枝与失败的 Trial
 

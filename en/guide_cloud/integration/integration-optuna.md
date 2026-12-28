@@ -46,7 +46,7 @@ study.optimize(
 SwanLab automatically logs the following:
 
 - **Experiment grouping**: trials from the same study are grouped together (defaulting to `study_name`) for side-by-side comparison.
-- **Run naming**: each trial is named `trial-{number}` by default; if a custom `name` is provided, it is suffixed as `{name}-trial-{number}` so runs in the same study stay distinct.
+- **Run naming**: each trial is named `trial-{number}` by default. If you pass a custom `name`, SwanLab appends `-trial-{number}` so runs in the same study stay distinct. If the result would exceed 512 characters, the base name is truncated and the suffix is kept.
 - **Hyperparameters & metadata**: each trial's parameters (`trial.params`), `trial_number`, and `FRAMEWORK=optuna` are saved to the run's config.
 - **Objective metrics**: the return value of `objective` is logged as a metric (defaulting to `value` for single-objective optimization).
 
@@ -142,7 +142,11 @@ study = optuna.create_study(
 study.optimize(objective, n_trials=3, callbacks=[callback])
 ```
 
-If an active run created by `swanlab.init()` already exists, the decorator reuses it and leaves it open. You can also skip the decorator and call `swanlab.init()` and `swanlab.log()` manually inside `objective`; the callback will append the final result to the active run. Do not call `swanlab.finish()` inside `objective`, otherwise the callback will not find an active run and will create a new run to log the final result.
+With the decorator, runs for trials that finish normally or are pruned end with state `success`. If `objective` raises any exception other than `TrialPruned`, the decorator marks the run as `crashed`, or `aborted` for `KeyboardInterrupt`, writes `trial_state=FAIL` to config, and re-raises the exception.
+
+If an active run already exists from a manual `swanlab.init()` call, the decorator reuses it and leaves it open. You can also skip the decorator and call `swanlab.init()` and `swanlab.log()` inside `objective` as usual. The callback will then append the final result to the active run. If you want a new run for every trial, pass `reinit=True` to `swanlab.init()`.
+
+When using the decorator, do not call `swanlab.finish()` inside `objective`, or the run ends early and the final metrics are not logged. If you create runs manually without the decorator and call `swanlab.finish()` inside `objective`, the callback will not find an active run and will create another run to log the final result.
 
 ### Logging Pruned and Failed Trials
 
