@@ -33,7 +33,7 @@ If Docker is not installed yet, run this command from `self-hosted/`:
 bash scripts/install-docker.sh
 ```
 
-Sign in again after installation so the Docker group membership takes effect, then run `docker info` to confirm that Docker is working.
+Sign in again after installation so the Docker group membership takes effect, then run `docker info` to confirm that Docker is working. Before continuing, return to the root of the `self-hosted/` repository you cloned earlier.
 
 :::
 
@@ -46,7 +46,7 @@ cd docker-v2
 ./install.sh
 ```
 
-Follow the prompts. The default runtime directory is `./swanlab`. After installation, edit the `.env` file in the runtime directory.
+Follow the prompts. The default runtime directory is `./swanlab`. To change settings after installation, edit the `.env` file in the runtime directory.
 
 If you have prepared a configuration file, run `./install.sh /opt/swanlab -e /secure/swanlab.env -s` to skip the prompts.
 
@@ -99,7 +99,7 @@ cd docker-v2
 ./upgrade.sh ./swanlab --rollback ./swanlab/backups/pre-upgrade-<TIMESTAMP>/
 ```
 
-For legacy deployments created before 3.7.0, the script migrates in place after confirmation. It keeps the runtime directory, data paths, and existing data, backs up the old Compose file, and records migration details.
+When you [upgrade a legacy Docker deployment](./deploy.md) created before 3.7.0, the script migrates in place after confirmation. It keeps the runtime directory, data paths, and existing data, backs up the old Compose file, and records migration details.
 
 Upgrades overwrite `docker-compose.yaml`. Put custom service or image settings in `docker-compose.override.yaml` in the same runtime directory.
 

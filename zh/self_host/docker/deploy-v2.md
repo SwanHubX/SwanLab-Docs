@@ -33,7 +33,7 @@ cd self-hosted
 bash scripts/install-docker.sh
 ```
 
-安装后重新登录系统，使 Docker 用户组生效，再执行 `docker info` 确认 Docker 可正常运行。
+安装后重新登录系统，使 Docker 用户组生效，再执行 `docker info` 确认 Docker 可正常运行。继续安装前，请回到刚才克隆的 `self-hosted/` 仓库根目录。
 
 :::
 
@@ -99,7 +99,7 @@ cd docker-v2
 ./upgrade.sh ./swanlab --rollback ./swanlab/backups/pre-upgrade-<时间戳>/
 ```
 
-**从 3.7.0 之前的旧版升级**时，脚本会在你确认后原地迁移，保留原运行目录、数据路径和已有数据，并备份旧 Compose 文件、记录迁移信息。
+如果你使用的是 3.7.0 之前的旧版 Docker 部署，请参阅[旧版升级指南](./deploy.md)。升级时，脚本会在你确认后原地迁移，保留原运行目录、数据路径和已有数据，并备份旧 Compose 文件、记录迁移信息。
 
 升级会覆盖运行目录中的 `docker-compose.yaml`。如需自定义服务或镜像，请将配置写入同一目录下的 `docker-compose.override.yaml`。
 
