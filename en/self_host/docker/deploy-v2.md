@@ -75,6 +75,8 @@ For servers without internet access, load the images as described in [Offline De
 
 ## 3. Upgrade and Rollback
 
+Starting with 3.7.0, use the scripts in this directory for both fresh installs and existing Docker deployments. Run `install.sh` for a fresh install and `upgrade.sh <run-directory>` for an existing deployment. For deployments created with the legacy `docker/` setup before 3.7.0, the upgrade script detects the legacy Compose configuration and offers an in-place migration after confirmation. It preserves the existing run directory, data paths, and data. This migration requires an interactive terminal and manual confirmation, which cannot be bypassed in a non-interactive run. Review the migration prompt and schedule a maintenance window first.
+
 ```bash
 # Update deployment scripts and Docker configuration files from the self-hosted repository root
 git pull
@@ -93,7 +95,7 @@ cd docker-v2
 ./upgrade.sh ./swanlab --rollback ./swanlab/backups/pre-upgrade-<TIMESTAMP>/
 ```
 
-Upgrading briefly interrupts service. Back up the databases separately before upgrading; configuration backups contain no database snapshot. Failed upgrades do not roll back automatically, and stopped services may need manual recovery. Follow the script output to repair the deployment or roll back. Rollback restores configuration and image versions only. It does not reverse database migrations or restore database data.
+Upgrading briefly interrupts service. Back up the databases separately before upgrading; configuration backups contain no database snapshot. Failed upgrades do not roll back automatically, and stopped services may need manual recovery. Follow the script output to repair the deployment or roll back. Rollback restores configuration and image versions only. It does not reverse database migrations or restore database data. A legacy migration also backs up the old Compose file in the existing run directory and records migration metadata.
 
 To customize services or images, use `./swanlab/docker-compose.override.yaml`. Do not edit the main `./swanlab/docker-compose.yaml`; upgrades overwrite it.
 
