@@ -6,18 +6,17 @@
 
 ## 1. Pull and Package Images
 
-On an internet-connected machine, run [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh) with `--v2` to package the images required by the current Docker deployment:
+On an internet-connected machine, run [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh) to package the images required by the current Docker deployment:
 
 ```bash
 cd self-hosted/scripts
 
 # Docker
-./pull-images.sh --v2 --save
+./pull-images.sh --save
 ```
 
 | Option   | Description                                    |
 | -------- | ---------------------------------------------- |
-| `--v2`   | Pull images for the current Docker deployment  |
 | `--save` | Export pulled images into `swanlab_images.tar` |
 | `--list` | Print the image list without pulling           |
 
@@ -58,12 +57,12 @@ cd self-hosted/docker-v2
 ./install.sh -o
 ```
 
-`-o` skips image pulls and checks that all required images already exist locally. Image versions must match the SwanLab version selected for installation. `pull-images.sh --v2` packages the versions corresponding to the current repository. To install a different version, use the repository and image archive for that version.
+`-o` skips image pulls and checks that all required images already exist locally. Image versions must match the SwanLab version selected for installation. `pull-images.sh` packages the versions corresponding to the current repository. To install a different version, use the repository and image archive for that version.
 
 ## 4. Offline Upgrade
 
 1. Update the `self-hosted` repository on the target machine to get the new scripts and Docker configuration files.
-2. On an internet-connected machine using the matching repository version, run `./pull-images.sh --v2 --save`, transfer the archive to the target machine, and run `docker load -i swanlab_images.tar`.
+2. On an internet-connected machine using the matching repository version, run `./pull-images.sh --save`, transfer the archive to the target machine, and run `docker load -i swanlab_images.tar`.
 3. From `self-hosted/docker-v2/` on the target machine, run:
 
 ```bash

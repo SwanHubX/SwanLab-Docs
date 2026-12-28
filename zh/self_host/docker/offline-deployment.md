@@ -6,18 +6,17 @@
 
 ## 1. 拉取镜像
 
-在联网机器上执行 [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh)，用 `--v2` 拉取当前 Docker 部署所需镜像：
+在联网机器上执行 [pull-images.sh](https://github.com/SwanHubX/self-hosted/blob/main/scripts/pull-images.sh)，拉取当前 Docker 部署所需镜像：
 
 ```bash
 cd self-hosted/scripts
 
 # Docker
-./pull-images.sh --v2 --save
+./pull-images.sh --save
 ```
 
 | 参数     | 说明                              |
 | -------- | --------------------------------- |
-| `--v2`   | 拉取当前 Docker 部署所需镜像      |
 | `--save` | 拉取后打包为 `swanlab_images.tar` |
 | `--list` | 只打印镜像清单，不执行拉取        |
 
@@ -58,12 +57,12 @@ cd self-hosted/docker-v2
 ./install.sh -o
 ```
 
-`-o` 会跳过镜像拉取，并检查所需镜像是否已经在本地。镜像版本需要与安装时选择的 SwanLab 版本一致。`pull-images.sh --v2` 打包的是当前仓库对应的一组版本；如果要安装其他版本，请使用对应版本的仓库和镜像包。
+`-o` 会跳过镜像拉取，并检查所需镜像是否已经在本地。镜像版本需要与安装时选择的 SwanLab 版本一致。`pull-images.sh` 打包的是当前仓库对应的一组版本；如果要安装其他版本，请使用对应版本的仓库和镜像包。
 
 ## 4. 离线升级
 
 1. 更新目标机器上的 `self-hosted` 仓库，获取新版本的脚本和 Docker 配置文件。
-2. 在联网机器使用对应版本的仓库执行 `./pull-images.sh --v2 --save`，把镜像包传到目标机器并执行 `docker load -i swanlab_images.tar`。
+2. 在联网机器使用对应版本的仓库执行 `./pull-images.sh --save`，把镜像包传到目标机器并执行 `docker load -i swanlab_images.tar`。
 3. 在目标机器的 `self-hosted/docker-v2/` 目录执行：
 
 ```bash
