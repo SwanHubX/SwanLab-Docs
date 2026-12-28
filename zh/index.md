@@ -50,7 +50,7 @@ features:
 
   - title: 💻 私有化部署
     details: 离线查看实验结果，支持Docker部署
-    link: /self_host/docker/deploy.md
+    link: /self_host/docker/deploy-v2.md
 ---
 
 <!-- CANN & SwanLab 合作推广区（可选组件：下线将组件内 enabled 置 false，或删除本行） -->

@@ -4,7 +4,7 @@
 
 The offline dashboard is a legacy feature of SwanLab and is currently maintained with minimal updates. It is no longer actively developed.
 
-For private deployment needs, we recommend using the [Docker version](../self_host/docker/deploy.md).
+For private deployment needs, see the [Docker Self-Hosted Deployment Guide](../self_host/docker/deploy-v2.md).
 
 :::
 

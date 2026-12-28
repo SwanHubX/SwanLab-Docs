@@ -649,8 +649,7 @@ function sidebarSelfHosted(): DefaultTheme.SidebarItem[] {
           text: "Docker deployment",
           collapsed: true,
           items: [
-            { text: "Quick Start (Recommended)", link: "docker/deploy-v2" },
-            { text: "Quick Start (Legacy)", link: "docker/deploy" },
+            { text: "Quick Start", link: "docker/deploy-v2" },
             { text: "Offline Deployment", link: "docker/offline-deployment" },
             {
               text: "Migration from Docker to Kubernetes",
