@@ -24,6 +24,7 @@ from swanlab.integration.optuna import SwanLabCallback
 
 - `metric_name`：单目标优化时的指标名称，默认为 `"value"`
 - `metric_names`：多目标优化时的指标名称列表；若数量与目标数不符，会给出警告并回退为默认命名（`value_0`、`value_1`……），不会报错中断
+- `log_trial_duration`：是否将 trial 耗时（秒）记录为 `optuna/duration_seconds`，默认为 `False`
 - 其他和 `swanlab.init` 一致的参数（如 `project`、`workspace`、`mode`、`group`、`name`、`config`、`tags` 等）
 
 ## 3. 传入 `study.optimize`
@@ -45,6 +46,7 @@ study.optimize(
 SwanLab 会自动为你记录以下信息：
 
 - **实验分组**：同一 study 下的所有 trial 会自动归入同一个 group（默认使用 `study_name`），便于在面板中横向对比。
+- **Run 命名**：每个 trial 默认命名为 `trial-{number}`；如果传入自定义 `name`，会自动拼接为 `{name}-trial-{number}`，避免同一 study 下的 run 重名。
 - **超参数与状态**：每次 trial 的超参数（`trial.params`）、`trial_number` 及 `FRAMEWORK=optuna` 会写入对应 run 的 config。
 - **目标指标**：`objective` 的返回值会作为指标记录，单目标时默认指标名为 `value`。
 
@@ -107,23 +109,19 @@ study.optimize(
 
 ### 实时记录训练曲线
 
-默认情况下，callback 会在每次 trial 结束后记录最终结果。如果你需要在训练过程中实时记录每个 epoch 的指标曲线，可以在 `objective` 内部自行调用 `swanlab.init` 和 `swanlab.log`，此时 callback 会自动将最终结果补记到当前 run 中（请勿在 `objective` 内手动调用 `swanlab.finish()`）：
+默认情况下，callback 会在每次 trial 结束后记录最终结果。如果你需要在训练过程中实时记录每个 epoch 的指标曲线，可以为 `objective` 加上 `@callback.track_in_swanlab()` 装饰器，由装饰器自动管理每个 trial 对应的 SwanLab run 生命周期：开始前创建 run，结束时完成收尾（包括正常结束、被剪枝和抛出异常的情况）。这样 `objective` 内只需正常调用 `swanlab.log()`，无需手动 `swanlab.init()` 和 `swanlab.finish()`，也不用自行判断剪枝或异常时如何处理 run：
 
 ```python
 import optuna
 import swanlab
 from swanlab.integration.optuna import SwanLabCallback
 
+callback = SwanLabCallback(project="optuna-demo", mode="online")
 
+
+@callback.track_in_swanlab()
 def objective(trial):
     lr = trial.suggest_float("lr", 1e-4, 1e-1, log=True)
-
-    swanlab.init(
-        project="optuna-demo",
-        mode="online",
-        name=f"manual-trial-{trial.number}",
-        reinit=True,
-    )
 
     loss = 2.0
     for epoch in range(1, 11):
@@ -141,12 +139,10 @@ study = optuna.create_study(
     direction="minimize",
     pruner=optuna.pruners.MedianPruner(n_warmup_steps=1),
 )
-study.optimize(
-    objective,
-    n_trials=3,
-    callbacks=[SwanLabCallback(project="optuna-demo", mode="online")],
-)
+study.optimize(objective, n_trials=3, callbacks=[callback])
 ```
+
+如果当前已经存在手动 `swanlab.init()` 创建的 active run，装饰器会复用该 run 且不会将其关闭。你也可以不使用装饰器，继续在 `objective` 内手动调用 `swanlab.init()` 和 `swanlab.log()`，此时 callback 会将最终结果补记到当前 active run 中。请不要在 `objective` 内手动调用 `swanlab.finish()`，否则 callback 找不到 active run，会再创建一个 run 来记录最终结果。
 
 ### 记录剪枝与失败的 Trial
 
@@ -162,4 +158,4 @@ study.optimize(
 )
 ```
 
-> 注意：以上标签只在由 callback 自动创建 run 时生效。如果你采用上面「实时记录训练曲线」的方式、在 `objective` 内自行 `swanlab.init`，run 创建后无法再追加标签，剪枝 / 失败的状态会改写入该 run 的 config 里的 `trial_state` 字段。
+> 注意：以上标签只在由 callback 在 trial 结束后自动创建 run 时生效。如果使用上面「实时记录训练曲线」的装饰器，或在 `objective` 内自行 `swanlab.init`，run 在 trial 开始前已经创建，无法再追加标签，剪枝 / 失败的状态会写入该 run 的 config 里的 `trial_state` 字段。
