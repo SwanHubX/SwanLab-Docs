@@ -63,7 +63,7 @@ cd self-hosted/docker-v2
 
 1. Update the `self-hosted` repository on the target machine to get the new scripts and Docker configuration files.
 2. On an internet-connected machine using the matching repository version, run `./pull-images.sh --save`, transfer the archive to the target machine, and run `docker load -i swanlab_images.tar`.
-3. From `self-hosted/docker-v2/` on the target machine, run:
+3. In an interactive terminal on the target machine, go to `self-hosted/docker-v2/`. Replace `./swanlab` with your runtime directory and confirm the upgrade when prompted.
 
 ```bash
 ./upgrade.sh ./swanlab -o

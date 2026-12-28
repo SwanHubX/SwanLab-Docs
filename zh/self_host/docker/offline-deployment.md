@@ -63,7 +63,7 @@ cd self-hosted/docker-v2
 
 1. 更新目标机器上的 `self-hosted` 仓库，获取新版本的脚本和 Docker 配置文件。
 2. 在联网机器使用对应版本的仓库执行 `./pull-images.sh --save`，把镜像包传到目标机器并执行 `docker load -i swanlab_images.tar`。
-3. 在目标机器的 `self-hosted/docker-v2/` 目录执行：
+3. 在目标机器上打开交互终端，进入 `self-hosted/docker-v2/`，将示例中的 `./swanlab` 换成实际运行目录，执行以下命令并按提示确认。
 
 ```bash
 ./upgrade.sh ./swanlab -o
