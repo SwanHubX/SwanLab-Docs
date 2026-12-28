@@ -25,11 +25,10 @@ git clone https://github.com/SwanHubX/self-hosted.git
 cd self-hosted
 ```
 
-On Ubuntu x86_64, if Docker is not installed yet, run these commands from `self-hosted/`:
+On Ubuntu x86_64, if Docker is not installed yet, run this command from `self-hosted/`:
 
 ```bash
 bash scripts/install-docker.sh
-bash scripts/install-docker-compose.sh
 ```
 
 Sign in again after installation so the Docker group membership takes effect, then run `docker info` to confirm that Docker is working. On macOS or Windows, install and start Docker Desktop.
