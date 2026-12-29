@@ -30,6 +30,13 @@ QWEN.md
 # Local experiment worktrees (not committed — keeps PR branches clean)
 .worktrees/
 graphify-out/
-skills/
+skills/*
+!skills/upload-image/
+!skills/upload-image/**
 .vitepress/.temp/
 .workbuddy/
+
+# secrets (injected via .env, never tracked)
+.env
+.env.*
+!.env.example
