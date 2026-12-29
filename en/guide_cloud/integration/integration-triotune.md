@@ -1,0 +1,151 @@
+# Triotune
+
+[Triotune](https://github.com/SwanHubX/triotune) is a model training tool built on [PyTRIO](https://pytrio.com/dashboard). It provides Python trainers and CLI recipes for supervised fine-tuning, preference optimization, reinforcement learning, distillation, and training tool-using agents. PyTRIO handles sampling, optimization, and checkpoint storage. You can log training metrics to SwanLab.
+
+![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261229152834-triotune-logo-3924ff.png)
+
+## Key Features
+
+- **Fine-tuning and distillation.** Train with supervised fine-tuning (SFT), direct preference optimization (DPO), or on-policy distillation (OPD).
+- **Reward-based reinforcement learning.** Train models with custom reward functions using algorithms such as PPO and GRPO.
+- **Training tool-using agents.** AgentRL workflows support multi-turn tool calls, trajectory collection, and task scoring.
+- **Experiment tracking.** Log metrics to SwanLab and monitor training in the experiment dashboard.
+- **Remote execution with PyTRIO.** PyTRIO handles model sampling, optimization, and checkpoint storage, so training requires no local GPU.
+- **Agent Skill.** Use the skill to have an AI assistant prepare Triotune data, write CLI configurations, and build training or evaluation workflows. [SKILL](https://github.com/SwanHubX/triotune/tree/main/skill)
+
+![Triotune theory](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261229152835-833440.png)
+
+### Supported Models
+
+The Triotune README lists the following models. The [models available to you](https://pytrio.com/models) depend on your PyTRIO workspace permissions.
+
+| Model                 | Model ID                  | Context Length | Architecture | Input Types        |
+| --------------------- | ------------------------- | -------------- | ------------ | ------------------ |
+| Qwen/Qwen3.5-4B       | Qwen/Qwen3.5-4B           | 64k            | Dense        | 📖 Text / 🖼️ Image |
+| Qwen/Qwen3.5-4B(256k) | Qwen/Qwen3.5-4B:peft:256k | 256k           | Dense        | 📖 Text / 🖼️ Image |
+| Qwen/Qwen3.8-27B      | Qwen/Qwen3.8-27B          | 64k            | Dense        | 📖 Text / 🖼️ Image |
+| Qwen4-35B-A3B         | Qwen/Qwen4-35B-A3B        | 64k            | MoE          | 📖 Text / 🖼️ Image |
+
+## Installation and Login
+
+Install Triotune and log in to PyTRIO. Before training, make sure your account has access to the model and dataset you plan to use.
+
+```bash
+pip install triotune
+trio login
+```
+
+### Environment Setup
+
+Triotune supports Python 3.10 and later. The table lists the main dependencies and version requirements.
+
+| Component      | Supported Versions            | Notes                                                                          |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------ |
+| Python         | ≥ 3.10                        | CI covers Python 3.10 through 3.14.                                            |
+| PyTRIO         | ≥ 0.2.9                       | CI tests versions 0.2.9 through 0.2.13.                                        |
+| SwanLab        | ≥ 0.10.1                      | Logs training metrics.                                                         |
+| datasets       | 5.0.1                         | Loads Hugging Face datasets.                                                   |
+| modelscope-hub | ≥ 0.4.2, < 0.5                | Loads ModelScope datasets.                                                     |
+| NumPy          | Depends on the Python version | The matching version is installed automatically for Python 3.10 through 3.12+. |
+| PyYAML         | 6.0.3                         | Reads YAML configuration files.                                                |
+| PyTorch        | ≥ 2.3, optional               | Install the corresponding extras for local loss computation with PPO or DPO.   |
+
+TensorBoard, the OpenAI integration, and the ReViSQL environment each require their own optional dependencies.
+
+The repository includes a uv lockfile for this environment. To set up the source checkout, install uv and run the following commands. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+
+```bash
+git clone https://github.com/SwanHubX/triotune.git
+cd triotune
+uv sync --locked
+uv run trio login
+```
+
+## Training with the CLI
+
+Pass --report-to swanlab to send training metrics to SwanLab. Use --project and --run-name to set the project and experiment names. The following command runs supervised fine-tuning.
+
+```bash
+triotune sft \
+  --base-model Qwen/Qwen3.5-4B \
+  --train-dataset alpaca_gpt4_zh#100 \
+  --max-steps 10 \
+  --report-to swanlab \
+  --project triotune-demo \
+  --run-name qwen-sft
+```
+
+Triotune also provides CLI commands for reinforcement learning, agent training, inference, and evaluation.
+
+| Purpose                                                           | Command              |
+| ----------------------------------------------------------------- | -------------------- |
+| Supervised fine-tuning                                            | triotune sft         |
+| Reinforcement learning, preference optimization, and distillation | triotune rl train    |
+| Agent training                                                    | triotune agent train |
+| Agent configuration checks                                        | triotune agent probe |
+| Model inference                                                   | triotune infer       |
+| Model evaluation                                                  | triotune eval        |
+
+Use --report-to swanlab to enable SwanLab logging for a training command. You can also set the project, workspace, and experiment name in the reporting section of the configuration file.
+
+```yaml
+reporting:
+  report_to: swanlab
+  project: triotune-demo
+  workspace: null
+  run_name: qwen-sft
+```
+
+### Supported Algorithms
+
+| Algorithm                                                                                                                 | Training Command                                 | Example |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------- |
+| [Supervised fine-tuning (SFT)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/sft.md)           | triotune sft                                     | ✅      |
+| [PPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                             | triotune rl train --algorithm ppo                | ✅      |
+| [GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/grpo.md)                                  | triotune rl train --algorithm grpo               | ✅      |
+| [Dr.GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                         | triotune rl train --algorithm drgrpo             | ✅      |
+| [LitePPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                         | triotune rl train --algorithm liteppo            | —       |
+| [RLOO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm rloo               | —       |
+| [REINFORCE](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                       | triotune rl train --algorithm reinforce          | —       |
+| [REINFORCE with a baseline](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)       | triotune rl train --algorithm reinforce_baseline | —       |
+| [GSPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm gspo               | ✅      |
+| [SAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm sapo               | —       |
+| [CISPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                           | triotune rl train --algorithm cispo              | ✅      |
+| [DAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm dapo               | —       |
+| [Direct preference optimization (DPO)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/dpo.md)   | triotune rl train --algorithm dpo                | ✅      |
+| [On-policy distillation (OPD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/opd.md)           | triotune rl train --algorithm opd                | ✅      |
+| [On-policy sampled distillation (OPSD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/opsd.md) | triotune rl train --algorithm opsd               | ✅      |
+| [AgentRL](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/services/agentrl/index.md)                        | triotune agent train                             | ✅      |
+| [GiGPO](https://github.com/SwanHubX/triotune/blob/main/examples/gigpo/README.md)                                          | bash examples/gigpo/scripts/run-gigpo-webshop.sh | ✅      |
+
+### Non-training Features
+
+| Feature                                                                                                                              | Command              | Example |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | ------- |
+| [Agent probe](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/interfaces/cli.md#agent-probe检查-tokenizer-与-workflow) | triotune agent probe | ✅      |
+| [Inference](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/interfaces/cli.md#文本推理与无评分-agent-运行)             | triotune infer       | ✅      |
+| [Evaluation](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/interfaces/cli.md#eval文本与-agent-评估)                  | triotune eval        | ✅      |
+
+## Training with the Python API
+
+If your training data comes from application code, use the Python API to create a trainer. Set report_to to swanlab under reporting to log training metrics.
+
+```python
+import asyncio
+
+from triotune.trainer import SFTConfig, SFTTrainer
+
+config = SFTConfig(
+    model={"name": "Qwen/Qwen3.5-4B", "lora_rank": 8},
+    training={"batch_size": 2, "max_steps": 1},
+    reporting={"report_to": "swanlab", "project": "triotune-demo"},
+)
+trainer = SFTTrainer(
+    args=config,
+    train_dataset=[{"prompt": "What is 2 + 2?", "completion": "4"}],
+)
+state = asyncio.run(trainer.train())
+print(state.global_step)
+```
+
+See the Triotune repository for more examples. [Triotune](https://github.com/SwanHubX/triotune)

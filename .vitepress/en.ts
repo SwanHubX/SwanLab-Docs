@@ -59,6 +59,10 @@ export const en = defineConfig({
                 link: base_path_guide_cloud + "/integration/integration-ultralytics",
               },
               { text: "veRL", link: base_path_guide_cloud + "/integration/integration-verl" },
+              {
+                text: "Triotune",
+                link: base_path_guide_cloud + "/integration/integration-triotune",
+              },
               { text: "SB3", link: base_path_guide_cloud + "/integration/integration-sb3" },
             ],
           },
@@ -383,6 +387,7 @@ function sidebarIntegration(): DefaultTheme.SidebarItem[] {
         { text: "SpecForge", link: "integration-specforge" },
         { text: "Stable Baselines3", link: "integration-sb3" },
         { text: "TensorBoard", link: "integration-tensorboard" },
+        { text: "Triotune", link: "integration-triotune" },
       ],
     },
     {

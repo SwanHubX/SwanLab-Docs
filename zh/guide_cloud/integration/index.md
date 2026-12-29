@@ -20,6 +20,7 @@
 - [PaddleNLP](./integration-paddlenlp.md)
 - [OpenMind](https://modelers.cn/docs/zh/openmind-library/1.0.0/basic_tutorial/finetune/finetune_pt.html#%E8%AE%AD%E7%BB%83%E7%9B%91%E6%8E%A7)
 - [Torchtune](./integration-pytorch-torchtune.md)
+- [Triotune](./integration-triotune.md)
 - [XTuner](./integration-xtuner.md)
 - [MMEngine](./integration-mmengine.md)
 - [FastAI](./integration-fastai.md)
