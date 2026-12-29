@@ -100,31 +100,31 @@ reporting:
 
 | Algorithm                                                                                                                 | Training Command                                 | Example |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------- |
-| [Supervised fine-tuning (SFT)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/sft.md)           | triotune sft                                     | ✅      |
-| [PPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                             | triotune rl train --algorithm ppo                | ✅      |
-| [GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/grpo.md)                                  | triotune rl train --algorithm grpo               | ✅      |
-| [Dr.GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                         | triotune rl train --algorithm drgrpo             | ✅      |
-| [LitePPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                         | triotune rl train --algorithm liteppo            | —       |
-| [RLOO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm rloo               | —       |
-| [REINFORCE](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                       | triotune rl train --algorithm reinforce          | —       |
-| [REINFORCE with a baseline](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)       | triotune rl train --algorithm reinforce_baseline | —       |
-| [GSPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm gspo               | ✅      |
-| [SAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm sapo               | —       |
-| [CISPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                           | triotune rl train --algorithm cispo              | ✅      |
-| [DAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/ppo-family.md)                            | triotune rl train --algorithm dapo               | —       |
-| [Direct preference optimization (DPO)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/dpo.md)   | triotune rl train --algorithm dpo                | ✅      |
-| [On-policy distillation (OPD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/opd.md)           | triotune rl train --algorithm opd                | ✅      |
-| [On-policy sampled distillation (OPSD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/algorithms/opsd.md) | triotune rl train --algorithm opsd               | ✅      |
-| [AgentRL](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/services/agentrl/index.md)                        | triotune agent train                             | ✅      |
+| [Supervised fine-tuning (SFT)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/sft.md)           | triotune sft                                     | ✅      |
+| [PPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                             | triotune rl train --algorithm ppo                | ✅      |
+| [GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/grpo.md)                                  | triotune rl train --algorithm grpo               | ✅      |
+| [Dr.GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                         | triotune rl train --algorithm drgrpo             | ✅      |
+| [LitePPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                         | triotune rl train --algorithm liteppo            | —       |
+| [RLOO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm rloo               | —       |
+| [REINFORCE](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                       | triotune rl train --algorithm reinforce          | —       |
+| [REINFORCE with a baseline](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)       | triotune rl train --algorithm reinforce_baseline | —       |
+| [GSPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm gspo               | ✅      |
+| [SAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm sapo               | —       |
+| [CISPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                           | triotune rl train --algorithm cispo              | ✅      |
+| [DAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm dapo               | —       |
+| [Direct preference optimization (DPO)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/dpo.md)   | triotune rl train --algorithm dpo                | ✅      |
+| [On-policy distillation (OPD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/opd.md)           | triotune rl train --algorithm opd                | ✅      |
+| [On-policy sampled distillation (OPSD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/opsd.md) | triotune rl train --algorithm opsd               | ✅      |
+| [AgentRL](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/services/agentrl/index.md)                        | triotune agent train                             | ✅      |
 | [GiGPO](https://github.com/SwanHubX/triotune/blob/main/examples/gigpo/README.md)                                          | bash examples/gigpo/scripts/run-gigpo-webshop.sh | ✅      |
 
 ### Non-training Features
 
-| Feature                                                                                                                              | Command              | Example |
-| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | ------- |
-| [Agent probe](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/interfaces/cli.md#agent-probe检查-tokenizer-与-workflow) | triotune agent probe | ✅      |
-| [Inference](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/interfaces/cli.md#文本推理与无评分-agent-运行)             | triotune infer       | ✅      |
-| [Evaluation](https://github.com/SwanHubX/triotune/blob/main/docs/source_cn/interfaces/cli.md#eval文本与-agent-评估)                  | triotune eval        | ✅      |
+| Feature                                                                                                                                       | Command              | Example |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------- |
+| [Agent probe](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#agent-probe-tokenizer-and-workflow-diagnostics) | triotune agent probe | ✅      |
+| [Inference](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#infer-text-generation-and-unscored-agent-runs)    | triotune infer       | ✅      |
+| [Evaluation](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#eval-text-and-agent-evaluation)                  | triotune eval        | ✅      |
 
 ## Training with the Python API
 
