@@ -28,11 +28,12 @@ The Triotune README lists the following models. The [models available to you](ht
 
 ## Installation and Login
 
-Install Triotune and log in to PyTRIO. Before training, make sure your account has access to the model and dataset you plan to use.
+Install Triotune, then log in to PyTRIO to use the training service and to SwanLab to upload training metrics. Before training, make sure your PyTRIO workspace can access the model and your environment can load the training dataset.
 
 ```bash
 pip install triotune
 trio login
+swanlab login
 ```
 
 ### Environment Setup
@@ -52,18 +53,21 @@ Triotune supports Python 3.10 and later. The table lists the main dependencies a
 
 TensorBoard, the OpenAI integration, and the ReViSQL environment each require their own optional dependencies.
 
-The repository includes a uv lockfile for this environment. To set up the source checkout, install uv and run the following commands. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+The repository's uv lockfile pins the dependency versions for this environment. Install uv, then run the following commands to set up the environment from source. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```bash
 git clone https://github.com/SwanHubX/triotune.git
 cd triotune
 uv sync --locked
 uv run trio login
+uv run swanlab login
 ```
+
+If you set up this source environment, use uv run to execute the training commands and Python script below.
 
 ## Training with the CLI
 
-Pass --report-to swanlab to send training metrics to SwanLab. Use --project and --run-name to set the project and experiment names. The following command runs supervised fine-tuning.
+Pass --report-to swanlab to send training metrics to SwanLab. Use --run-name to set the experiment name and reporting.project in the configuration file to set the project name. The following command runs supervised fine-tuning. For more commands and options, see the [Triotune CLI documentation](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md).
 
 ```bash
 triotune sft \
@@ -71,7 +75,6 @@ triotune sft \
   --train-dataset alpaca_gpt4_zh#100 \
   --max-steps 10 \
   --report-to swanlab \
-  --project triotune-demo \
   --run-name qwen-sft
 ```
 
@@ -86,7 +89,7 @@ Triotune also provides CLI commands for reinforcement learning, agent training, 
 | Model inference                                                   | triotune infer       |
 | Model evaluation                                                  | triotune eval        |
 
-Use --report-to swanlab to enable SwanLab logging for a training command. You can also set the project, workspace, and experiment name in the reporting section of the configuration file.
+You can also enable SwanLab and set the project, workspace, and experiment name in the reporting section of a YAML configuration file. Save the following as train.yaml and add --config train.yaml to the training command.
 
 ```yaml
 reporting:
@@ -98,33 +101,33 @@ reporting:
 
 ### Supported Algorithms
 
-| Algorithm                                                                                                                 | Training Command                                 | Example |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------- |
-| [Supervised fine-tuning (SFT)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/sft.md)           | triotune sft                                     | ✅      |
-| [PPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                             | triotune rl train --algorithm ppo                | ✅      |
-| [GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/grpo.md)                                  | triotune rl train --algorithm grpo               | ✅      |
-| [Dr.GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                         | triotune rl train --algorithm drgrpo             | ✅      |
-| [LitePPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                         | triotune rl train --algorithm liteppo            | —       |
-| [RLOO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm rloo               | —       |
-| [REINFORCE](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                       | triotune rl train --algorithm reinforce          | —       |
-| [REINFORCE with a baseline](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)       | triotune rl train --algorithm reinforce_baseline | —       |
-| [GSPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm gspo               | ✅      |
-| [SAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm sapo               | —       |
-| [CISPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                           | triotune rl train --algorithm cispo              | ✅      |
-| [DAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                            | triotune rl train --algorithm dapo               | —       |
-| [Direct preference optimization (DPO)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/dpo.md)   | triotune rl train --algorithm dpo                | ✅      |
-| [On-policy distillation (OPD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/opd.md)           | triotune rl train --algorithm opd                | ✅      |
-| [On-policy sampled distillation (OPSD)](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/opsd.md) | triotune rl train --algorithm opsd               | ✅      |
-| [AgentRL](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/services/agentrl/index.md)                        | triotune agent train                             | ✅      |
-| [GiGPO](https://github.com/SwanHubX/triotune/blob/main/examples/gigpo/README.md)                                          | bash examples/gigpo/scripts/run-gigpo-webshop.sh | ✅      |
+| Algorithm                                                                                                           | Training Command                                 | Example |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------- |
+| [SFT](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/sft.md)                              | triotune sft                                     | ✅      |
+| [PPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                       | triotune rl train --algorithm ppo                | ✅      |
+| [GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/grpo.md)                            | triotune rl train --algorithm grpo               | ✅      |
+| [Dr.GRPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                   | triotune rl train --algorithm drgrpo             | ✅      |
+| [LitePPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                   | triotune rl train --algorithm liteppo            | —       |
+| [RLOO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                      | triotune rl train --algorithm rloo               | —       |
+| [REINFORCE](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                 | triotune rl train --algorithm reinforce          | —       |
+| [REINFORCE with a baseline](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md) | triotune rl train --algorithm reinforce_baseline | —       |
+| [GSPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                      | triotune rl train --algorithm gspo               | ✅      |
+| [SAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                      | triotune rl train --algorithm sapo               | —       |
+| [CISPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                     | triotune rl train --algorithm cispo              | ✅      |
+| [DAPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/ppo-family.md)                      | triotune rl train --algorithm dapo               | —       |
+| [DPO](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/dpo.md)                              | triotune rl train --algorithm dpo                | ✅      |
+| [OPD](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/opd.md)                              | triotune rl train --algorithm opd                | ✅      |
+| [OPSD](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/algorithms/opsd.md)                            | triotune rl train --algorithm opsd               | ✅      |
+| [AgentRL](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/services/agentrl/index.md)                  | triotune agent train                             | ✅      |
+| [GiGPO](https://github.com/SwanHubX/triotune/blob/main/examples/gigpo/README.md)                                    | bash examples/gigpo/scripts/run-gigpo-webshop.sh | ✅      |
 
 ### Non-training Features
 
 | Feature                                                                                                                                       | Command              | Example |
 | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------- |
 | [Agent probe](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#agent-probe-tokenizer-and-workflow-diagnostics) | triotune agent probe | ✅      |
-| [Inference](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#infer-text-generation-and-unscored-agent-runs)    | triotune infer       | ✅      |
-| [Evaluation](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#eval-text-and-agent-evaluation)                  | triotune eval        | ✅      |
+| [inference](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#infer-text-generation-and-unscored-agent-runs)    | triotune infer       | ✅      |
+| [evaluation](https://github.com/SwanHubX/triotune/blob/main/docs/source_en/interfaces/cli.md#eval-text-and-agent-evaluation)                  | triotune eval        | ✅      |
 
 ## Training with the Python API
 
