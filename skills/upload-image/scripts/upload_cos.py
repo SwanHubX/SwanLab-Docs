@@ -49,13 +49,14 @@ def load_env(path: Path) -> None:
 
 def create_env_template(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        "COS_SECRET_ID=\n"
-        "COS_SECRET_KEY=\n"
-        "COS_BUCKET=swanlab-docs-1301372061\n"
-        "COS_REGION=ap-beijing\n"
-    )
-    path.chmod(0o600)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(
+            "COS_SECRET_ID=\n"
+            "COS_SECRET_KEY=\n"
+            "COS_BUCKET=swanlab-docs-1301372061\n"
+            "COS_REGION=ap-beijing\n"
+        )
 
 
 def get_creds() -> dict[str, str]:
@@ -71,8 +72,11 @@ def get_creds() -> dict[str, str]:
     if not env_path.is_file() and not all(
         os.environ.get(v, "").strip() for v in names.values()
     ):
-        create_env_template(env_path)
-        created = True
+        try:
+            create_env_template(env_path)
+            created = True
+        except OSError:
+            pass
     load_env(env_path)
     creds = {k: os.environ.get(v, "").strip() for k, v in names.items()}
     missing = [names[k] for k, v in creds.items() if not v]
