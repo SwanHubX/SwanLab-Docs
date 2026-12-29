@@ -2,7 +2,7 @@
 
 [Triotune](https://github.com/SwanHubX/triotune) is a model training tool built on [PyTRIO](https://pytrio.com/dashboard). It provides Python trainers and CLI recipes for supervised fine-tuning, preference optimization, reinforcement learning, distillation, and training tool-using agents. PyTRIO handles sampling, optimization, and checkpoint storage. You can log training metrics to SwanLab.
 
-![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261229152834-triotune-logo-3924ff.png)
+![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/integration/triotune/logo.png)
 
 ## Key Features
 
@@ -13,7 +13,7 @@
 - **Remote execution with PyTRIO.** PyTRIO handles model sampling, optimization, and checkpoint storage, so training requires no local GPU.
 - **Agent Skill.** Use the skill to have an AI assistant prepare Triotune data, write CLI configurations, and build training or evaluation workflows. [SKILL](https://github.com/SwanHubX/triotune/tree/main/skill)
 
-![Triotune theory](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261229152835-833440.png)
+![Triotune theory](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/integration/triotune/architecture.png)
 
 ### Supported Models
 
