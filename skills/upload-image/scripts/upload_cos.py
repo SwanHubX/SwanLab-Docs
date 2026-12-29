@@ -5,8 +5,10 @@
     python3 skills/upload-image/scripts/upload_cos.py <图片路径>
 
 凭证从仓库的 skills/.env 读取（COS_SECRET_ID / COS_SECRET_KEY / COS_BUCKET / COS_REGION），
-也支持同名环境变量。仅用 Python 标准库，无第三方依赖。
+也支持同名环境变量。文件不存在时自动创建模板。仅用 Python 标准库，无第三方依赖。
 """
+
+from __future__ import annotations
 
 import hashlib
 import hmac
@@ -26,7 +28,12 @@ CONTENT_TYPES = {
     ".gif": "image/gif",
     ".svg": "image/svg+xml",
     ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".avif": "image/avif",
+    ".ico": "image/x-icon",
 }
+
+MAX_IMAGE_BYTES = 50 * 1024 * 1024
 
 
 def load_env(path: Path) -> None:
@@ -40,23 +47,43 @@ def load_env(path: Path) -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
+def create_env_template(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "COS_SECRET_ID=\n"
+        "COS_SECRET_KEY=\n"
+        "COS_BUCKET=swanlab-docs-1301372061\n"
+        "COS_REGION=ap-beijing\n"
+    )
+    path.chmod(0o600)
+
+
 def get_creds() -> dict[str, str]:
     root = Path(__file__).resolve().parents[3]
-    load_env(root / "skills" / ".env")
+    env_path = root / "skills" / ".env"
     names = {
         "secret_id": "COS_SECRET_ID",
         "secret_key": "COS_SECRET_KEY",
         "bucket": "COS_BUCKET",
         "region": "COS_REGION",
     }
+    created = False
+    if not env_path.is_file() and not all(
+        os.environ.get(v, "").strip() for v in names.values()
+    ):
+        create_env_template(env_path)
+        created = True
+    load_env(env_path)
     creds = {k: os.environ.get(v, "").strip() for k, v in names.items()}
     missing = [names[k] for k, v in creds.items() if not v]
     if missing:
-        sys.exit(
-            "缺少 COS 凭证: " + ", ".join(missing)
-            + f"\n请在 {root / 'skills' / '.env'} 中配置 "
+        hint = (
+            f"已创建 {env_path}，请在本地填写 COS_SECRET_ID / COS_SECRET_KEY 后重试"
+            if created
+            else f"请在 {env_path} 中配置 "
             "COS_SECRET_ID / COS_SECRET_KEY / COS_BUCKET / COS_REGION"
         )
+        sys.exit("缺少 COS 凭证: " + ", ".join(missing) + "\n" + hint)
     return creds
 
 
@@ -111,10 +138,20 @@ def main() -> None:
     if not image.is_file():
         sys.exit(f"找不到图片: {image}")
 
-    creds = get_creds()
     ext = image.suffix.lower()
+    if ext not in CONTENT_TYPES:
+        supported = ", ".join(sorted(CONTENT_TYPES))
+        sys.exit(f"不支持的图片格式: {ext or '(无后缀)'}\n支持的格式: {supported}")
+    size = image.stat().st_size
+    if size > MAX_IMAGE_BYTES:
+        sys.exit(
+            f"图片过大: {size / 1024 / 1024:.1f} MB，"
+            f"最大支持 {MAX_IMAGE_BYTES // 1024 // 1024} MB"
+        )
+
+    creds = get_creds()
     key = f"assets/images/{time.strftime('%Y%m%d%H%M%S')}-{secrets.token_hex(3)}{ext}"
-    content_type = CONTENT_TYPES.get(ext, "application/octet-stream")
+    content_type = CONTENT_TYPES[ext]
     body = image.read_bytes()
 
     try:
@@ -129,17 +166,23 @@ def main() -> None:
         sys.exit(f"上传失败: {e.reason}")
 
     url = f"https://{creds['bucket']}.cos.{creds['region']}.myqcloud.com/{key}"
+    last_error = "未知错误"
     for attempt in range(3):
         try:
             with urllib.request.urlopen(url, timeout=15) as resp:
                 if resp.status == 200:
                     print(url)
                     return
-        except Exception:
-            pass
+                last_error = f"HTTP {resp.status}"
+        except urllib.error.HTTPError as e:
+            last_error = f"HTTP {e.code}"
+        except urllib.error.URLError as e:
+            last_error = str(e.reason)
+        except Exception as e:
+            last_error = str(e) or type(e).__name__
         if attempt < 2:
             time.sleep(1)
-    sys.exit(f"已上传但 URL 暂时访问不到: {url}")
+    sys.exit(f"对象已上传，但 URL 访问校验失败（最后一次: {last_error}）: {url}")
 
 
 if __name__ == "__main__":
