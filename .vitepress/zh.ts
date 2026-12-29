@@ -63,6 +63,10 @@ export const zh = defineConfig({
               { text: "MS-Swift", link: base_path_guide_cloud + "/integration/integration-swift" },
               { text: "veRL", link: base_path_guide_cloud + "/integration/integration-verl" },
               {
+                text: "Triotune",
+                link: base_path_guide_cloud + "/integration/integration-triotune",
+              },
+              {
                 text: "Ultralytics",
                 link: base_path_guide_cloud + "/integration/integration-ultralytics",
               },
@@ -425,6 +429,7 @@ function sidebarIntegration(): DefaultTheme.SidebarItem[] {
         { text: "SpecForge", link: "integration-specforge" },
         { text: "Stable Baselines3", link: "integration-sb3" },
         { text: "TensorBoard", link: "integration-tensorboard" },
+        { text: "Triotune", link: "integration-triotune" },
       ],
     },
     {

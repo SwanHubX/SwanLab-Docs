@@ -146,6 +146,7 @@ SwanLab 是一款 **AI训练分析平台**，面向模型训练团队，提供**
 - [Sentence Transformers](../integration/integration-sentence-transformers.md)
 - [OpenMind](https://modelers.cn/docs/zh/openmind-library/1.0.0/basic_tutorial/finetune/finetune_pt.html#%E8%AE%AD%E7%BB%83%E7%9B%91%E6%8E%A7)
 - [Torchtune](../integration/integration-pytorch-torchtune.md)
+- [Triotune](../integration/integration-triotune.md)
 - [XTuner](../integration/integration-xtuner.md)
 - [MMEngine](../integration/integration-mmengine.md)
 - [FastAI](../integration/integration-fastai.md)
