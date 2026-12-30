@@ -24,6 +24,7 @@ from swanlab.integration.optuna import SwanLabCallback
 
 - `metric_name`: metric name for single-objective optimization (default: `"value"`)
 - `metric_names`: list of metric names for multi-objective optimization; if its length doesn't match the number of objectives, SwanLab warns and falls back to default names (`value_0`, `value_1`, ...) instead of raising an error
+- `log_trial_duration`: whether to log the trial duration in seconds as `optuna/duration_seconds` (default: `False`)
 - Other parameters consistent with `swanlab.init` (such as `project`, `workspace`, `mode`, `group`, `name`, `config`, `tags`, etc.)
 
 ## 3. Pass to `study.optimize`
@@ -45,6 +46,7 @@ study.optimize(
 SwanLab automatically logs the following:
 
 - **Experiment grouping**: trials from the same study are grouped together (defaulting to `study_name`) for side-by-side comparison.
+- **Run naming**: each trial is named `trial-{number}` by default. If you pass a custom `name`, SwanLab appends `-trial-{number}` so runs in the same study stay distinct. If the result would exceed 512 characters, the base name is truncated and the suffix is kept.
 - **Hyperparameters & metadata**: each trial's parameters (`trial.params`), `trial_number`, and `FRAMEWORK=optuna` are saved to the run's config.
 - **Objective metrics**: the return value of `objective` is logged as a metric (defaulting to `value` for single-objective optimization).
 
@@ -83,8 +85,6 @@ study.optimize(
 print(f"best value: {study.best_value:.4f}, best params: {study.best_params}")
 ```
 
-<!-- TODO: Add demo screenshot -->
-
 ## 5. Advanced Usage
 
 ### Multi-objective Optimization
@@ -107,23 +107,19 @@ study.optimize(
 
 ### Real-time Curve Logging
 
-By default, the callback logs the final result after each trial finishes. To log per-epoch curves in real time during training, call `swanlab.init` and `swanlab.log` inside `objective` yourself—the callback will append the final trial result to the active run (do not call `swanlab.finish()` inside `objective`):
+By default, the callback logs the final result after each trial finishes. To log per-epoch curves in real time during training, decorate `objective` with `@callback.track_in_swanlab()`. The decorator automatically manages the SwanLab run lifecycle for each trial: it creates the run before the trial starts and finalizes it when the trial ends (including normal completion, pruning, and exceptions). Then `objective` only needs to call `swanlab.log()` without manually calling `swanlab.init()` or `swanlab.finish()`, or handling the run on pruning or exceptions:
 
 ```python
 import optuna
 import swanlab
 from swanlab.integration.optuna import SwanLabCallback
 
+callback = SwanLabCallback(project="optuna-demo", mode="online")
 
+
+@callback.track_in_swanlab()
 def objective(trial):
     lr = trial.suggest_float("lr", 1e-4, 1e-1, log=True)
-
-    swanlab.init(
-        project="optuna-demo",
-        mode="online",
-        name=f"manual-trial-{trial.number}",
-        reinit=True,
-    )
 
     loss = 2.0
     for epoch in range(1, 11):
@@ -141,12 +137,16 @@ study = optuna.create_study(
     direction="minimize",
     pruner=optuna.pruners.MedianPruner(n_warmup_steps=1),
 )
-study.optimize(
-    objective,
-    n_trials=3,
-    callbacks=[SwanLabCallback(project="optuna-demo", mode="online")],
-)
+study.optimize(objective, n_trials=3, callbacks=[callback])
 ```
+
+For runs created by the decorator, trials that finish normally or are pruned end as `success`. Other exceptions mark the run as `crashed`, or `aborted` for `KeyboardInterrupt`, write `trial_state=FAIL` to config, and re-raise the exception. Do not call `swanlab.finish()` inside `objective`, or the run ends early, final metrics are not logged, and exception states are not recorded. If you already started a run manually with `swanlab.init()` before calling `study.optimize()`, the decorator reuses it without closing it or overriding its state.
+
+You can also skip the decorator and call `swanlab.init()` and `swanlab.log()` inside `objective` as usual. The callback appends the final result to the active run. If you call `swanlab.finish()` early in manual mode, the callback cannot find an active run and creates another one to log the final result.
+
+The screenshot below shows live metrics logged with the decorator on an SST-2 sentiment classification task:
+
+![Optuna live curve logging](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/integration/optuna/live-logging.png)
 
 ### Logging Pruned and Failed Trials
 
@@ -162,4 +162,4 @@ study.optimize(
 )
 ```
 
-> Note: these tags only apply when the callback creates the run itself. If you call `swanlab.init` inside `objective` (as in "Real-time Curve Logging" above), tags can no longer be added once the run is created, so the pruned / failed state is written to the `trial_state` field of the run's config instead.
+> Note: these tags only apply when the callback creates the run after a trial finishes. If you use the decorator from "Real-time Curve Logging" above or call `swanlab.init` inside `objective`, the run is already created before the trial starts and tags can no longer be added, so the pruned / failed state is written to the `trial_state` field of the run's config instead.

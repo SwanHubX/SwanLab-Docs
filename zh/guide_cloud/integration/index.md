@@ -52,6 +52,10 @@
 - [RLinf](./integration-rlinf.md)
 - [MindSpeed-RL](./integration-mindspeed-rl.md)
 
+## 超参数优化
+
+- [Optuna](./integration-optuna.md)
+
 ## 其他框架
 
 - [TensorBoard](./integration-tensorboard.md)
@@ -59,7 +63,6 @@
 - [MLflow](./integration-mlflow.md)
 - [HuggingFace Accelerate](./integration-huggingface-accelerate.md)
 - [Ray](./integration-ray.md)
-- [Optuna](./integration-optuna.md)
 - [Hydra](./integration-hydra.md)
 - [OmegaConf](./integration-omegaconf.md)
 - [SpecForge](./integration-specforge.md)
