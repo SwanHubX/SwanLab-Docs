@@ -6,13 +6,13 @@ This guide covers installing, checking, configuring, and upgrading SwanLab on a 
 
 ## 1. Prerequisites
 
-| Resource | Requirement | Notes |
-| --- | --- | --- |
-| Docker Engine | 20.10 or later | Start Docker and run `docker info` to verify that it is running. |
-| Docker Compose | 5.0 or later | Run `docker compose version` to check the installed version. |
-| CPU and memory | At least 4 CPU cores and 8 GB of RAM | Allocate more resources for large experiments or high concurrency. |
+| Resource                                             | Requirement                                       | Notes                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Docker Engine                                        | 20.10 or later                                    | Start Docker and run `docker info` to verify that it is running.                               |
+| Docker Compose                                       | 5.0 or later                                      | Run `docker compose version` to check the installed version.                                   |
+| CPU and memory                                       | At least 4 CPU cores and 8 GB of RAM              | Allocate more resources for large experiments or high concurrency.                             |
 | Free space on the disk containing the data directory | At least 60 GiB recommended with default settings | Vector can use up to 40 GiB for buffered metrics. Reserve another 10 GiB for normal operation. |
-| Access port | `8000` by default | Make sure the port is available and reachable by clients. Use `-p` to choose another port. |
+| Access port                                          | `8000` by default                                 | Make sure the port is available and reachable by clients. Use `-p` to choose another port.     |
 
 ## 2. Installation
 
@@ -53,15 +53,15 @@ cd docker-v2
 
 Follow the prompts to set the run directory, port, version, data directory, and Vector buffer size. All data services run on this host.
 
-| Argument | Usage |
-| --- | --- |
-| `RUN_DIRECTORY` | Optional positional argument for the directory that stores deployment files. Defaults to `./swanlab`. Use a new run directory. |
-| `-d DATA_PATH` | Sets the application data directory. Defaults to `./data`. Relative paths are resolved from the run directory. |
-| `-p PORT` | Sets the public access port. Defaults to `8000`. |
-| `-e FILE`, `--env-file FILE` | Reads initial settings from the specified `.env` file. The path is relative to the current working directory. |
-| `-s` | Skips interactive prompts and installs with the available configuration and defaults. Useful for automation when the configuration is ready. |
-| `-y`, `--yes` | Same as `-s`. Skips interactive prompts. |
-| `-o`, `--offline` | Installs using images already available on the host and skips online pulls. Load the required images on the target host first. |
+| Argument                     | Usage                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RUN_DIRECTORY`              | Optional positional argument for the directory that stores deployment files. Defaults to `./swanlab`. Use a new run directory.               |
+| `-d DATA_PATH`               | Sets the application data directory. Defaults to `./data`. Relative paths are resolved from the run directory.                               |
+| `-p PORT`                    | Sets the public access port. Defaults to `8000`.                                                                                             |
+| `-e FILE`, `--env-file FILE` | Reads initial settings from the specified `.env` file. The path is relative to the current working directory.                                |
+| `-s`                         | Skips interactive prompts and installs with the available configuration and defaults. Useful for automation when the configuration is ready. |
+| `-y`, `--yes`                | Same as `-s`. Skips interactive prompts.                                                                                                     |
+| `-o`, `--offline`            | Installs using images already available on the host and skips online pulls. Load the required images on the target host first.               |
 
 Examples:
 
@@ -129,13 +129,13 @@ If startup or health checks fail, the script makes one attempt to restore the pr
 ./upgrade.sh [RUN_DIRECTORY] [OPTIONS]
 ```
 
-| Argument | Usage |
-| --- | --- |
-| `RUN_DIRECTORY` | Optional positional argument for the deployed run directory. If omitted, the script selects a deployment only when it finds a unique candidate. Specify a path if there are multiple candidates. |
-| `--check` | Runs pre-upgrade checks only and does not change the deployment. This can be used in a non-interactive environment. |
-| `--version X.Y.Z` | Selects the [target version](https://github.com/SwanHubX/self-hosted/releases), using three numeric components such as `3.7.0`. If omitted, the version in the current `.env.example` template is used. |
-| `--offline`, `-o` | Upgrades offline by skipping image pulls and checking for the required images on the host. |
-| `--rollback BACKUP_DIRECTORY` | For rollbacks to 3.7.0 or later, only the application version is read from the backup. Cannot be combined with `--version`. |
+| Argument                      | Usage                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RUN_DIRECTORY`               | Optional positional argument for the deployed run directory. If omitted, the script selects a deployment only when it finds a unique candidate. Specify a path if there are multiple candidates.        |
+| `--check`                     | Runs pre-upgrade checks only and does not change the deployment. This can be used in a non-interactive environment.                                                                                     |
+| `--version X.Y.Z`             | Selects the [target version](https://github.com/SwanHubX/self-hosted/releases), using three numeric components such as `3.7.0`. If omitted, the version in the current `.env.example` template is used. |
+| `--offline`, `-o`             | Upgrades offline by skipping image pulls and checking for the required images on the host.                                                                                                              |
+| `--rollback BACKUP_DIRECTORY` | For rollbacks to 3.7.0 or later, only the application version is read from the backup. Cannot be combined with `--version`.                                                                             |
 
 Common commands:
 
@@ -162,11 +162,11 @@ The upgrade creates a configuration backup first. Put custom Compose settings, s
 ./configure.sh [RUN_DIRECTORY] [OPTIONS]
 ```
 
-| Argument | Usage |
-| --- | --- |
+| Argument        | Usage                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RUN_DIRECTORY` | Optional positional argument for the deployment to change. If omitted, the script tries to find it automatically. Specify a path when multiple deployments are found. |
-| `--status` | Shows the Vector instance count without making changes. |
-| `--vector N` | Sets the number of Vector instances to `N`, an integer. Do not use `docker compose --scale` for this. |
+| `--status`      | Shows the Vector instance count without making changes.                                                                                                               |
+| `--vector N`    | Sets the number of Vector instances to `N`, an integer. Do not use `docker compose --scale` for this.                                                                 |
 
 Run without options to adjust the Vector instance count interactively.
 
