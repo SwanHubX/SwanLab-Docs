@@ -101,7 +101,7 @@ We hope this guide helps you understand SwanLab—we believe it can assist you.
 - [Quick Start](./quick-start.md): A 5-minute tutorial for experiment tracking!
 - [API Docs](../../api/api-index.md): Complete API documentation.
 - [Online Support](../community/online-support.md): Join the community, report issues, and contact us.
-- [Self-Hosting](../../self_host/docker/deploy.md): Guide for self-hosted (private deployment) usage.
+- [Self-Hosting](../../self_host/docker/deploy-v2.md): Guide for self-hosted (private deployment) usage.
 - [Examples](../../examples/mnist.md): Case studies of SwanLab with various deep learning tasks.
 
 ## Comparison with Familiar Tools
