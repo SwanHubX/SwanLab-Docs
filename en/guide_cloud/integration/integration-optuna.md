@@ -140,7 +140,7 @@ study = optuna.create_study(
 study.optimize(objective, n_trials=3, callbacks=[callback])
 ```
 
-With the decorator, trials that finish normally or are pruned end as `success`. Other exceptions mark the run as `crashed`, or `aborted` for `KeyboardInterrupt`, write `trial_state=FAIL` to config, and re-raise the exception. Do not call `swanlab.finish()` inside `objective`, or the run ends early and the final metrics are not logged. If you already started a run manually with `swanlab.init()`, the decorator reuses it and leaves it open.
+For runs created by the decorator, trials that finish normally or are pruned end as `success`. Other exceptions mark the run as `crashed`, or `aborted` for `KeyboardInterrupt`, write `trial_state=FAIL` to config, and re-raise the exception. Do not call `swanlab.finish()` inside `objective`, or the run ends early, final metrics are not logged, and exception states are not recorded. If you already started a run manually with `swanlab.init()` before calling `study.optimize()`, the decorator reuses it without closing it or overriding its state.
 
 You can also skip the decorator and call `swanlab.init()` and `swanlab.log()` inside `objective` as usual. The callback appends the final result to the active run. If you call `swanlab.finish()` early in manual mode, the callback cannot find an active run and creates another one to log the final result.
 
