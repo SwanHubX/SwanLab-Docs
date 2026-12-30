@@ -140,11 +140,11 @@ study = optuna.create_study(
 study.optimize(objective, n_trials=3, callbacks=[callback])
 ```
 
-使用装饰器时，正常结束或被剪枝的 trial 对应的 run 都会以 `success` 状态结束。如果 `objective` 抛出 `TrialPruned` 以外的异常，装饰器会把 run 标记为 `crashed`，遇到 `KeyboardInterrupt` 则标记为 `aborted`，同时把 `trial_state=FAIL` 写入 config，然后继续抛出这个异常。
+使用装饰器时，正常结束或被剪枝的试验都会以 `success` 状态结束。如果目标函数因为剪枝以外的原因抛出异常，装饰器会把实验标记为 `crashed`，遇到 `KeyboardInterrupt` 则标记为 `aborted`，同时在配置中写入 `trial_state=FAIL`，然后继续抛出异常。
 
-如果已经手动调用 `swanlab.init()` 创建了 active run，装饰器会直接复用它，并且不会关闭它。你也可以不使用装饰器，在 `objective` 里照常调用 `swanlab.init()` 和 `swanlab.log()`，此时 callback 会把最终结果补记到当前 active run 中。如果希望每个 trial 都创建新的 run，需要在 `swanlab.init()` 里传入 `reinit=True`。
+如果已经手动调用 `swanlab.init()` 开启了实验，装饰器会直接复用它，并且不会关闭它。你也可以不使用装饰器，在目标函数里照常调用 `swanlab.init()` 和 `swanlab.log()`，回调会把最终结果补记到当前实验中。如果希望每次试验都新建实验，需要在 `swanlab.init()` 里传入 `reinit=True`。
 
-使用装饰器时不要在 `objective` 里手动调用 `swanlab.finish()`，否则 run 会提前结束，最终指标不会被补记。如果不使用装饰器、由你自己创建 run，在 `objective` 里提前调用 `swanlab.finish()` 后，callback 找不到 active run，会另外创建一个 run 来记录最终结果。
+使用装饰器时不要在目标函数里手动调用 `swanlab.finish()`，否则实验会提前结束，最终指标不会被补记。如果不使用装饰器、由你自己创建实验，在目标函数里提前调用 `swanlab.finish()` 后，回调找不到当前实验，会另外创建一个实验来记录最终结果。
 
 下面是在 SST-2 情感分类任务中使用装饰器记录实时指标的效果：
 
