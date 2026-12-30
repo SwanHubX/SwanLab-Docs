@@ -2,7 +2,7 @@
 
 [Triotune](https://github.com/SwanHubX/triotune) 是一个基于 [PyTRIO](https://pytrio.com/dashboard) 的模型训练工具，提供 Python Trainer 和 CLI 配方，可用于监督微调、偏好优化、强化学习、蒸馏和工具型 Agent 训练。训练采样、优化和 checkpoint 存储由 PyTRIO 服务执行，训练过程中的指标可以记录到 SwanLab。
 
-![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/triotune/logo.png)
+![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/triotune/logo.svg)
 
 ## 核心功能
 
@@ -152,3 +152,24 @@ print(state.global_step)
 ```
 
 更多用法可以参考 [Triotune](https://github.com/SwanHubX/triotune)。
+
+## 使用案例：在 GSM8K 上微调 Qwen3.5-4B
+
+完成安装和登录后，运行以下命令，使用 GSM8K 的 1,600 条样本对 Qwen3.5-4B 进行监督微调（SFT）。训练的批大小为 8，最多运行 200 步，训练指标会同步到 SwanLab。
+
+```bash
+triotune sft \
+  --base-model Qwen/Qwen3.5-4B \
+  --train-dataset 'openai/gsm8k:main#1600' \
+  --batch-size 8 \
+  --max-steps 200 \
+  --report-to swanlab
+```
+
+下图展示了该案例在 SwanLab 中的训练看板。更多训练指标可在 [SwanLab 项目](https://swanlab.cn/@LiXinYu/trio-cookbook-sft/v1/ciro4b/runs)中查看。
+
+![GSM8K 监督微调的 SwanLab 训练看板](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/triotune/sft-gsm8k-dashboard.png)
+
+在 PyTRIO 控制台的「权重」页面，可以看到本次训练在第 200 步保存的 Sampler 权重和训练检查点。Sampler 权重可用于推理，也可通过 `--weights-from` 初始化新的训练任务。`--weights-from` 需要 PyTRIO 0.2.12 或更高版本。若要恢复模型和优化器状态并续训，可通过 `--resume-from` 加载训练检查点。
+
+![PyTRIO 权重页面中的第 200 步 Sampler 权重和训练检查点](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/triotune/weights-step-200.png)
