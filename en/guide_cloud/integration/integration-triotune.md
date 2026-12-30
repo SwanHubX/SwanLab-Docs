@@ -13,7 +13,7 @@
 - **Remote execution with PyTRIO.** PyTRIO handles model sampling, optimization, and checkpoint storage, so training requires no local GPU.
 - **Agent Skill.** Use the skill to have an AI assistant prepare Triotune data, write CLI configurations, and build training or evaluation workflows. [SKILL](https://github.com/SwanHubX/triotune/tree/main/skill)
 
-![Triotune theory](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/integration/triotune/architecture.png)
+![Triotune theory](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261230160123-bde4fa.png)
 
 ### Supported Models
 
@@ -152,3 +152,24 @@ print(state.global_step)
 ```
 
 See the Triotune repository for more examples. [Triotune](https://github.com/SwanHubX/triotune)
+
+## Fine-tuning Qwen3.5-4B on GSM8K
+
+After installing Triotune and logging in, run the following command to perform supervised fine-tuning (SFT) on Qwen3.5-4B using 1,600 samples from GSM8K. The run uses a batch size of 8, trains for up to 200 steps, and logs training metrics to SwanLab.
+
+```bash
+triotune sft \
+  --base-model Qwen/Qwen3.5-4B \
+  --train-dataset 'openai/gsm8k:main#1600' \
+  --batch-size 8 \
+  --max-steps 200 \
+  --report-to swanlab
+```
+
+The screenshot below shows the training dashboard for this example. See the [SwanLab project](https://swanlab.cn/@LiXinYu/trio-cookbook-sft/v1/ciro4b/runs) for more training metrics.
+
+![SwanLab training dashboard for supervised fine-tuning on GSM8K](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261230163731-b210e7.png)
+
+The **Weights** page in the PyTRIO console shows the sampler weights and training checkpoint saved at step 200. Use the sampler weights for inference or pass them to `--weights-from` to start a new training run. `--weights-from` requires PyTRIO 0.2.12 or later. To restore the model and optimizer state and resume training, load the training checkpoint with `--resume-from`.
+
+![Sampler weights and training checkpoint at step 200 on the PyTRIO Weights page](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261230164056-e2a6b9.png)
