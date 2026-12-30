@@ -2,7 +2,7 @@
 
 [Triotune](https://github.com/SwanHubX/triotune) 是一个基于 [PyTRIO](https://pytrio.com/dashboard) 的模型训练工具，提供 Python Trainer 和 CLI 配方，可用于监督微调、偏好优化、强化学习、蒸馏和工具型 Agent 训练。训练采样、优化和 checkpoint 存储由 PyTRIO 服务执行，训练过程中的指标可以记录到 SwanLab。
 
-![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/integration/triotune/logo.png)
+![Triotune logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/images/20261230171238-869db8.svg)
 
 ## 核心功能
 
