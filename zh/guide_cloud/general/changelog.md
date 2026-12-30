@@ -569,7 +569,7 @@ bunx skills add SwanHubX/SwanLab-Skill -y -g
 
 ![logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/zh/guide_cloud/self_host/docker-deploy/swanlab-docker.jpg)
 
-**🎉🎉SwanLab私有化部署（社区版）现已重磅发布！！**[部署文档](../../self_host/docker/deploy.md)
+**🎉🎉SwanLab私有化部署（社区版）现已重磅发布！！**[部署文档](../../self_host/docker/deploy-v2.md)
 
 **🚀新增功能**
 

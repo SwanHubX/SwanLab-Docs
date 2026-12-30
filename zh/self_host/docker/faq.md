@@ -2,62 +2,47 @@
 
 ## 如何修改端口？
 
-SwanLab 自托管版本基于 [Docker](https://www.docker.com/) 部署，默认情况下使用 `8000` 端口，修改自托管服务默认访问端口实际上是修改 **swanlab-traefik** 容器的映射端口，分为以下两种情况：
+SwanLab 默认使用 `8000` 端口。
 
-### 部署前修改
+### 安装前修改
 
-安装脚本提供有一些配置可选项，包括数据存储位置和映射的端口，我们通过修改脚本启动参数来实现修改端口。
+执行 `./install.sh` 时，在询问访问端口的位置输入需要的端口，例如 `80`。
 
-- 执行 `install.sh` 安装脚本后，命令行会提示配置可选项，可以交互式输入对应的参数。在命令行输出 `2. Use the default port  (8000)? (y/n):` 后输入 `n`，然后会提示 `Enter a custom port:`，输入对应的端口号即可，例如 `80` 。
+### 安装后修改
+
+打开 `./swanlab/.env`，把 `EXPOSE_PORT=8000` 改成需要的端口，例如 `EXPOSE_PORT=80`，然后在运行目录应用配置：
 
 ```bash
-❯ bash install.sh
-🤩 Docker is installed, so let's get started.
-🧐 Checking if Docker is running...
-
-1. Use the default path  (./data)? (y/n):
-   The selected path is: ./data
-2. Use the default port  (8000)? (y/n):
+cd ./swanlab
+docker compose up -d
 ```
 
-- 启动脚本时添加参数，安装脚本提供有命令行参数 `-p` 可以用于修改端口，例如： `./install.sh -p 80`。
-
-> 更多命令行参数详见：[通过 Docker 部署](https://github.com/SwanHubX/self-hosted/tree/main/docker)
-
-### 部署后修改
-
-:::tip docker-v2
-如果你使用 [docker-v2 多副本部署](./deploy-v2.md)，修改运行目录 `.env` 中的 `EXPOSE_PORT` 后执行 `docker compose up -d` 即可，无需修改 compose 文件。
-:::
-
-如果需要 SwanLab 服务部署完成后需要修改访问端口，则需要修改生成的 `docker-compose.yaml` 配置文件。
-
-在脚本执行的位置找到 `swanlab/` 目录，执行 `cd swanlab/` 后进入到 `swanlab` 目录下找到对应的 `docker-compose.yaml` 配置文件，然后修改 `traefik` 容器对应的端口 `ports`，如下所示：
-
-```yaml
-traefik:
-  <<: *common
-  image: repo.swanlab.cn/self-hosted/traefik:v3.1
-  container_name: swanlab-traefik
-  ports:
-    - "8000:80" # [!code --]
-    - "80:80" # [!code ++]
-```
-
-> 上面将访问端口修改为了 `80`
-
-修改完成后执行 `docker compose up -d` 重启容器，重启完成后即可通过 `http://{ip}:80` 访问
+如果部署在公网，还需要在防火墙或安全组中放行新端口。
 
 ## 上传媒体文件报错怎么办
 
-当你使用`swanlab.log`记录媒体文件，如图像、音频时，发现报错，如：
+SwanLab Docker 部署内置 MinIO 对象存储，上传请求通过 SwanLab 的访问端口由网关转发，不需要额外开放 `9000` 端口。
+
+如果上传媒体文件时出现报错，请先在 `self-hosted/docker-v2/` 目录执行 `./check.sh` 检查容器健康状态（重点关注 MinIO 与网关容器），并确认客户端能够正常访问 SwanLab 的访问端口。
+
+## 旧版 Docker 如何升级和回滚？ {#legacy-upgrade-rollback}
+
+以下命令均在 `self-hosted/docker-v2/` 中执行。请将示例中的 `./swanlab` 替换为旧部署的实际运行目录。
+
+跨架构迁移和回滚均不支持 Compose 覆盖文件（如 `docker-compose.override.yaml`）。切换前请先另行备份并移出运行目录，确认基础配置可用，切换完成后再按目标架构重新配置。
+
+对 3.7.0 之前的旧版部署执行 `./upgrade.sh` 时：
+
+- 目标版本低于 3.7.0（例如 `./upgrade.sh ./swanlab --version 3.6.4`）会保留旧架构（Fluent Bit）。
+- 目标版本为 3.7.0 及以上时，脚本会在你确认后原地迁移到 docker-v2，保留原运行目录、数据路径和已有数据，并将旧配置备份到 `backups/pre-migrate-<时间戳>`。
+- 已使用 docker-v2 的部署不能通过 `--version` 直接运行 3.7.0 之前的镜像；如需回到旧版，请使用同一运行目录下的原始迁移备份执行回滚：
 
 ```bash
-swanlab: Upload error: An error occurred (InvalidAccessKeyId) when calling the PutObject operation: The Access Key Id you provided does not exist in our records.
+./upgrade.sh ./swanlab --rollback ./swanlab/backups/pre-migrate-<时间戳>
 ```
 
-请检查你的服务器是否开放了`9000`端口，如果未开放，请在服务器防火墙/安全组中开放`9000`端口。
+旧版回滚会恢复旧版业务和网关配置，PostgreSQL、Redis、ClickHouse 和 MinIO 继续使用当前版本和数据。回滚前请暂停实验上报，脚本会等待缓冲中的指标写入 ClickHouse，无法确认写入完成时会中止回滚。回滚后访问端口可能变化，旧版可能无法显示新版创建的部分图表和指标，相关分组也可能无法加载。
 
-:::tip docker-v2
-docker-v2 的本机 MinIO 由网关按路径转发，只需确保网关端口可访问，无需单独开放 `9000`。详见 [Docker 多副本部署与运维（docker-v2）](./deploy-v2.md)。
-:::
+## 已外接数据服务的 docker-v2 部署升级或回滚时会怎样？ {#external-data-services}
+
+如果当前 docker-v2 部署使用外接数据服务，升级或回滚都会切换到本地数据服务。外接数据不会被删除，也不会自动导入。此后升级和回滚继续使用本地数据服务，即使选用切换前的备份也不会重新连接外接服务。原连接配置保存在运行目录的 `backups/pre-upgrade-<时间戳>/.env` 或 `backups/pre-rollback-<时间戳>/.env` 中。

@@ -560,7 +560,7 @@ Released SwanLab Kubernetes version, deployment instructions see [this document]
 
 ![logo](https://swanlab-docs-1301372061.cos.ap-beijing.myqcloud.com/assets/en/guide_cloud/self_host/docker/docker-deploy/swanlab-docker.jpg)
 
-**🎉🎉 SwanLab Self-Hosted Deployment (Community Edition) is now officially released!!** [Deployment Guide](../../self_host/docker/deploy.md)
+**🎉🎉 SwanLab Self-Hosted Deployment (Community Edition) is now officially released!!** [Deployment Guide](../../self_host/docker/deploy-v2.md)
 
 **🚀 New Features**
 

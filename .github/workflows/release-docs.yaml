@@ -8,8 +8,8 @@ on:
       - "APP_VERSION"
       - "zh/self_host/docker/offline-deployment.md"
       - "en/self_host/docker/offline-deployment.md"
-      - "zh/self_host/docker/deploy.md"
-      - "en/self_host/docker/deploy.md"
+      - "zh/self_host/docker/deploy-v2.md"
+      - "en/self_host/docker/deploy-v2.md"
       - "zh/self_host/kubernetes/deploy.md"
       - "en/self_host/kubernetes/deploy.md"
   pull_request:
@@ -19,8 +19,8 @@ on:
       - "APP_VERSION"
       - "zh/self_host/docker/offline-deployment.md"
       - "en/self_host/docker/offline-deployment.md"
-      - "zh/self_host/docker/deploy.md"
-      - "en/self_host/docker/deploy.md"
+      - "zh/self_host/docker/deploy-v2.md"
+      - "en/self_host/docker/deploy-v2.md"
       - "zh/self_host/kubernetes/deploy.md"
       - "en/self_host/kubernetes/deploy.md"
   workflow_dispatch:
@@ -50,8 +50,8 @@ jobs:
           FILES=(
             "zh/self_host/docker/offline-deployment.md"
             "en/self_host/docker/offline-deployment.md"
-            "zh/self_host/docker/deploy.md"
-            "en/self_host/docker/deploy.md"
+            "zh/self_host/docker/deploy-v2.md"
+            "en/self_host/docker/deploy-v2.md"
             "zh/self_host/kubernetes/deploy.md"
             "en/self_host/kubernetes/deploy.md"
           )

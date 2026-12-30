@@ -49,7 +49,7 @@ features:
 
   - title: 💻 Self-hosted
     details: Docker deployment and enterprise version.
-    link: /en/self_host/docker/deploy.md
+    link: /en/self_host/docker/deploy-v2.md
 ---
 
 <style>

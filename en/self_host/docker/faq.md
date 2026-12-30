@@ -2,62 +2,47 @@
 
 ## How to change the port?
 
-The self-hosted version of SwanLab is deployed based on [Docker](https://www.docker.com/). By default, it uses port `8000`. Modifying the default access port of the self-hosted service actually means modifying the mapping port of the **swanlab-traefik** container. There are two scenarios:
+SwanLab uses port `8000` by default.
 
-### Modifying before deployment
+### Change it before installation
 
-The installation script provides some configuration options, including data storage location and mapped port. We can modify the port by changing the script startup parameters.
+When running `./install.sh`, enter the desired port, such as `80`, at the access port prompt.
 
-- After executing the `install.sh` installation script, the command line will prompt for configuration options, where you can enter the corresponding parameters interactively. When the command line outputs `2. Use the default port (8000)? (y/n):`, enter `n`, and then you will be prompted with `Enter a custom port:`. Enter the desired port number, for example, `80`.
+### Change it after installation
+
+Open `./swanlab/.env`, change `EXPOSE_PORT=8000` to the desired port, for example `EXPOSE_PORT=80`, then apply the configuration from the runtime directory:
 
 ```bash
-❯ bash install.sh
-🤩 Docker is installed, so let's get started.
-🧐 Checking if Docker is running...
-
-1. Use the default path  (./data)? (y/n):
-   The selected path is: ./data
-2. Use the default port  (8000)? (y/n):
+cd ./swanlab
+docker compose up -d
 ```
 
-- Add parameters when running the script. The installation script provides a command-line parameter `-p` that can be used to modify the port, for example: `./install.sh -p 80`.
-
-> For more command-line parameters, see: [Deploy via Docker](https://github.com/SwanHubX/self-hosted/tree/main/docker)
-
-### Modifying after deployment
-
-:::tip docker-v2
-If you are using the [Docker-v2 deployment](./deploy-v2.md), simply update `EXPOSE_PORT` in `<PATH_TO_SWANLAB>/.env` and run `docker compose up -d`—no need to edit the Compose file.
-:::
-
-If you need to modify the access port after the SwanLab service has been deployed, you need to modify the generated `docker-compose.yaml` configuration file.
-
-Find the `swanlab/` directory at the location where the script was executed, run `cd swanlab/` to enter the `swanlab` directory, locate the corresponding `docker-compose.yaml` configuration file, and then modify the port `ports` for the `traefik` container as shown below:
-
-```yaml
-traefik:
-  <<: *common
-  image: repo.swanlab.cn/self-hosted/traefik:v3.1
-  container_name: swanlab-traefik
-  ports:
-    - "8000:80" # [!code --]
-    - "80:80" # [!code ++]
-```
-
-> The above changes the access port to `80`
-
-After making the changes, execute `docker compose up -d` to restart the container. Once restarted, you can access it via `http://{ip}:80`
+If the deployment is public, allow the new port in the firewall or security group.
 
 ## What to Do When Uploading Media Files Results in an Error
 
-When you use `swanlab.log` to record media files (such as images or audio) and encounter an error like:
+SwanLab Docker deployments run a built-in MinIO object store, and upload requests are routed through SwanLab's access port by the gateway. Port `9000` does not need to be opened separately.
+
+If media uploads fail, run `./check.sh` from `self-hosted/docker-v2/` to verify container health (especially MinIO and the gateway) and confirm that clients can reach SwanLab's access port.
+
+## How do I upgrade or roll back a legacy Docker deployment? {#legacy-upgrade-rollback}
+
+Run the commands below from `self-hosted/docker-v2/`. Replace `./swanlab` with the runtime directory of your legacy deployment.
+
+Cross-architecture migration and rollback do not support Compose override files (such as `docker-compose.override.yaml`). Back them up and move them out of the run directory first, verify the base configuration, and reapply customizations for the target architecture after switching.
+
+When running `./upgrade.sh` on a legacy deployment from before 3.7.0:
+
+- Targets below 3.7.0 (for example `./upgrade.sh ./swanlab --version 3.6.4`) keep the legacy Fluent Bit architecture.
+- Targets starting at 3.7.0 migrate the deployment to docker-v2 in place after you confirm, keeping the runtime directory, data path, and existing data while backing up the old configuration to `backups/pre-migrate-<TIMESTAMP>`.
+- An existing docker-v2 deployment cannot run images below 3.7.0 via `--version`. To return to the legacy architecture, roll back using the original migration backup in the same runtime directory:
 
 ```bash
-swanlab: Upload error: An error occurred (InvalidAccessKeyId) when calling the PutObject operation: The Access Key Id you provided does not exist in our records.
+./upgrade.sh ./swanlab --rollback ./swanlab/backups/pre-migrate-<TIMESTAMP>
 ```
 
-Please check whether your server has **port 9000** open. If it is not open, configure your server's firewall/security group to allow traffic on **port 9000**.
+Legacy rollback restores the old application and gateway configuration while PostgreSQL, Redis, ClickHouse, and MinIO keep their current versions and data. Pause uploads before rolling back; the script waits for buffered metrics to reach ClickHouse and aborts if it cannot confirm delivery. The access port may change, and older versions may fail to display charts, metrics, or entire sections created with newer features.
 
-:::tip docker-v2
-In Docker-v2, local MinIO traffic is routed by path through the gateway—you only need to expose the gateway port, not port `9000`. See the [Docker-v2 Deployment Guide](./deploy-v2.md).
-:::
+## What happens to external data services when I upgrade or roll back docker-v2? {#external-data-services}
+
+If the current docker-v2 deployment uses external data services, upgrading or rolling back switches it to local services. The script keeps the external data intact and does not import it automatically. It saves the original connection settings in `backups/pre-upgrade-<timestamp>/.env` or `backups/pre-rollback-<timestamp>/.env`. Subsequent upgrades and rollbacks keep using local services, even when you select a backup from before the switch.
