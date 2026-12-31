@@ -93,6 +93,12 @@ run.finish()
 
 ## 记录 PyTorch Tensor
 
+::: tip 自动监听模型权重与梯度
+
+如果需要持续跟踪整个 PyTorch 模型各层的权重和梯度分布，可以直接使用 [`swanlab.watch`](./py-watch.md)，无需手动遍历 `named_parameters()`。
+
+:::
+
 支持直接传入 PyTorch Tensor（内部自动执行 `detach().cpu()`，支持 GPU Tensor、带梯度的 Tensor 及 `bfloat16`）。多维参数需先通过 `.flatten()` 展平为一维：
 
 ```python

@@ -277,6 +277,7 @@ export default extendConfig(
       // (background / dividers / copy pill) are aligned to this pair in
       // theme/styles/tokens.css.
       theme: { light: "one-light", dark: "one-dark-pro" },
+      lineNumbers: true,
       config(md) {
         // VitePress 2.0.0-alpha.19 caches the markdown-it instance in a
         // module-level singleton, and the content plugin and local-search
